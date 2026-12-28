@@ -1,3 +1,4 @@
+import CoreGraphics
 import CoreImage.CIFilterBuiltins
 
 enum QRCode {

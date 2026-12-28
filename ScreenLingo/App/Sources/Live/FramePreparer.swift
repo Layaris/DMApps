@@ -1,3 +1,4 @@
+import CoreGraphics
 import CoreImage
 import CoreVideo
 import ScreenLingoCore

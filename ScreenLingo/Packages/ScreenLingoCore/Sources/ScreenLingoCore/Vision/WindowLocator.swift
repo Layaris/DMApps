@@ -1,3 +1,6 @@
+#if canImport(CoreGraphics)
+import CoreGraphics
+#endif
 import Foundation
 
 /// The highlighter stroke down the left edge of the floating window. Besides being ScreenLingo's

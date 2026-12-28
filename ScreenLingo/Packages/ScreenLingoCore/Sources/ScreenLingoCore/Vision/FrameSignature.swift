@@ -1,3 +1,6 @@
+#if canImport(CoreGraphics)
+import CoreGraphics
+#endif
 import Foundation
 
 /// A coarse brightness map of a frame, cheap enough to compute for every one of them.
