@@ -23,21 +23,39 @@ struct NotificationsGuide: View {
             } footer: {
                 Text("The translation arrives as a notification of ScreenLingo, next to the original one.")
             }
-            Section {
-                GuideStep(1, "In the Shortcuts app open Automation, tap the plus and choose Notification.")
-                GuideStep(2, "Choose the app, for example WhatsApp, and Run Immediately.")
-                GuideStep(3, "Add the action Translate a notification from ScreenLingo.")
-                GuideStep(4, "In Message put the text of the notification, in Title its title. In App write the name of the app.")
-                OpenShortcutsButton()
-            } header: {
-                Text("One automation for each app")
-            } footer: {
-                Text("iOS leaves out silenced chats, hidden previews and apps locked with Face ID. A message already in your language is not repeated.")
+            if ReadyShortcut.isAvailable {
+                Section {
+                    AddShortcutButton(.notifications)
+                    GuideStep(1, "Confirm with Add Shortcut.")
+                    GuideStep(2, "Open the new shortcut, tap WhatsApp in its first line and choose the apps to translate.")
+                    GuideStep(3, "Turn on its automation: iOS lets only you do it.")
+                } header: {
+                    Text("The automation")
+                } footer: {
+                    limits
+                }
+                Section {
+                    DisclosureGroup("Make it by hand") { byHand }
+                }
+            } else {
+                Section { byHand } header: { Text("One automation for each app") } footer: { limits }
             }
         }
         .navigationTitle("Notifications from other apps")
         .navigationBarTitleDisplayMode(.inline)
         .task { isAllowed = await Notifications.isAllowed }
+    }
+
+    private var limits: Text {
+        Text("iOS leaves out silenced chats, hidden previews and apps locked with Face ID. A message already in your language is not repeated.")
+    }
+
+    @ViewBuilder private var byHand: some View {
+        GuideStep(1, "In the Shortcuts app open Automation, tap the plus and choose Notification.")
+        GuideStep(2, "Choose the app, for example WhatsApp, and Run Immediately.")
+        GuideStep(3, "Add the action Translate a notification from ScreenLingo.")
+        GuideStep(4, "In Message put the text of the notification, in Title its title. In App write the name of the app.")
+        OpenShortcutsButton()
     }
 
     private func allow() {
@@ -65,6 +83,29 @@ struct NotificationsGuide: View {
                 isAllowed = await Notifications.isAllowed
             }
             isSending = false
+        }
+    }
+}
+
+/// Adds a shortcut that comes with the app. Shortcuts opens and asks to confirm.
+struct AddShortcutButton: View {
+    private let shortcut: ReadyShortcut
+    @State private var isAdding = false
+    @State private var problem: String?
+
+    init(_ shortcut: ReadyShortcut) { self.shortcut = shortcut }
+
+    var body: some View {
+        Button("Add “\(shortcut.name)”", systemImage: "plus", action: add).disabled(isAdding)
+        if let problem { Text(problem).font(.footnote).foregroundStyle(.red) }
+    }
+
+    private func add() {
+        isAdding = true
+        problem = nil
+        Task {
+            do { try await shortcut.add() } catch { problem = error.localizedDescription }
+            isAdding = false
         }
     }
 }

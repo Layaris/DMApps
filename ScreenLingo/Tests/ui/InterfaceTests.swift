@@ -94,6 +94,41 @@ final class InterfaceTests: XCTestCase {
         expect("ingresso principale", "live-picture", timeout: 40)
     }
 
+    /// The window over another app, which follows what that app shows. The pictures the simulator
+    /// takes of its own screen, with the window on it, stand in for the capture.
+    @MainActor func testLiveOverSafari() throws {
+        let screen = FileManager.default.temporaryDirectory.appending(path: "screen.png")
+        func capture(for seconds: TimeInterval) throws {
+            let end = Date(timeIntervalSinceNow: seconds)
+            repeat { try XCUIScreen.main.screenshot().pngRepresentation.write(to: screen, options: .atomic) } while Date() < end
+        }
+        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        XCUIDevice.shared.system.open(URL(string: "http://localhost:8099/pages/market")!)
+        XCTAssert(safari.wait(for: .runningForeground, timeout: 30))
+        sleep(6)
+        try capture(for: 0)
+
+        app.launchEnvironment["SIMULATED_SCREEN"] = screen.path(percentEncoded: false)
+        launch()
+        sleep(2)
+        app.buttons["Avvia la traduzione"].tap()
+        try capture(for: 3)
+        XCUIDevice.shared.press(.home)
+        try capture(for: 2)
+        safari.activate()
+        try capture(for: 10)
+        keep("over-safari")
+        for step in 1...3 {
+            safari.webViews.firstMatch.swipeUp(velocity: .slow)
+            try capture(for: 6)
+            keep("over-safari-\(step)")
+        }
+        app.activate()
+        sleep(1)
+        keep("over-safari-back")
+        XCTAssert(text(containing: "Porta via con te").exists, "The window did not follow the page")
+    }
+
     @MainActor func testNotification() {
         launch()
         app.buttons["Impostazioni"].firstMatch.tap()
