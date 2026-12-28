@@ -1,0 +1,11 @@
+1
+00:00:01,000 --> 00:00:04,000
+Good morning, everyone.
+
+2
+00:00:04,500 --> 00:00:08,000
+The new office opens on the third of March.
+
+3
+00:00:08,500 --> 00:00:12,000
+Anna will book the room before Friday.

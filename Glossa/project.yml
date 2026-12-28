@@ -211,8 +211,19 @@ targets:
           NSExtensionPointIdentifier: com.apple.Safari.web-extension
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SafariWebExtensionHandler
 
+  InterfaceTests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Tests/ui/InterfaceTests.swift]
+    dependencies: [{ target: Glossa }]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.glossa.ios.InterfaceTests
+        GENERATE_INFOPLIST_FILE: YES
+
 schemes:
   Glossa:
-    build: { targets: { Glossa: all } }
+    build: { targets: { Glossa: all, InterfaceTests: [test] } }
     run: { config: Debug }
+    test: { config: Debug, targets: [InterfaceTests] }
     archive: { config: Release }

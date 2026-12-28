@@ -158,7 +158,7 @@ private struct StorageView: View {
                 Button("Delete all web pages", role: .destructive) { asks = .pages }
                     .disabled(PageLibrary.shared.pages.isEmpty)
             } footer: {
-                Text("Everything stays on this iPhone. Only the text to translate goes to the engine you choose.")
+                Text("Everything stays on this iPhone. Only what you translate goes to the engine you choose: the text, and the photo of a menu.")
             }
         }
         .navigationTitle("Storage")

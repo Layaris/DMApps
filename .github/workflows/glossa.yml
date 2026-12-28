@@ -63,3 +63,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: failure()
         with: { name: build-log, path: Glossa/build/build.log }
+      - name: Tests of the interface
+        run: Scripts/test-interface.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: pictures, path: Glossa/build/pictures, if-no-files-found: ignore }

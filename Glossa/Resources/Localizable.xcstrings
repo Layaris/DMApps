@@ -2521,30 +2521,30 @@
         }
       }
     },
-    "Everything stays on this iPhone. Only the text to translate goes to the engine you choose.": {
+    "Everything stays on this iPhone. Only what you translate goes to the engine you choose: the text, and the photo of a menu.": {
       "localizations": {
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tutto resta su questo iPhone. Al motore che scegli va solo il testo da tradurre."
+            "value": "Tutto resta su questo iPhone. Al motore che scegli va solo ciò che traduci: il testo, e la foto di un menu."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Todo se queda en este iPhone. Al motor que elijas solo va el texto que se traduce."
+            "value": "Todo se queda en este iPhone. Al motor que elijas solo va lo que traduces: el texto y la foto de una carta."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tout reste sur cet iPhone. Seul le texte à traduire est envoyé au moteur choisi."
+            "value": "Tout reste sur cet iPhone. Seul ce que vous traduisez est envoyé au moteur choisi : le texte, et la photo d’un menu."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alles bleibt auf diesem iPhone. Nur der zu übersetzende Text geht an den gewählten Dienst."
+            "value": "Alles bleibt auf diesem iPhone. An den gewählten Dienst geht nur, was du übersetzt: der Text und das Foto einer Speisekarte."
           }
         }
       }

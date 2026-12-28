@@ -1,0 +1,66 @@
+// Stands in for a language model on the local network, so that the tests of the interface need no
+// key and cost nothing. It speaks the same format as Ollama: node Tests/ui/server.js
+const http = require("node:http");
+
+const WORDS = {
+  "明日は休館日です": "Domani siamo chiusi",
+  "臨時休館のお知らせ": "Avviso di chiusura straordinaria",
+  "設備点検のため、1月12日は終日休館いたします。": "Per la manutenzione degli impianti, il 12 gennaio resteremo chiusi tutto il giorno.",
+  "ご予約のお客様には個別にご連絡いたします。": "Contatteremo singolarmente i clienti con una prenotazione.",
+  "開館時間": "Orari di apertura",
+  "The harbour was silent.": "Il porto era silenzioso.",
+};
+const translate = (text) => WORDS[text.trim()] ?? `Traduzione di: ${text.trim()}`;
+
+const MENU = {
+  l: "ja", c: "JPY", s: [
+    { n: "Piatti alla griglia", i: [
+      { o: "焼き鳥盛り合わせ", n: "Spiedini di pollo misti", d: "Cinque spiedini alla brace, con sale o salsa di soia dolce", p: 980, a: ["soia", "glutine"] },
+      { o: "鮭の塩焼き", n: "Salmone alla griglia con sale", d: "Con daikon grattugiato e limone", p: 850, a: ["pesce"] },
+    ] },
+    { n: "Riso e zuppe", i: [
+      { o: "親子丼", n: "Ciotola di riso con pollo e uovo", d: "Pollo e uovo cotti nel brodo, sul riso", p: 920, a: ["uova", "soia"] },
+      { o: "味噌汁", n: "Zuppa di miso", d: "Con tofu e alghe", p: 180, a: ["soia"] },
+    ] },
+  ],
+};
+
+function structured(schema, message) {
+  const keys = Object.keys(schema.properties);
+  if (keys.includes("r")) {
+    const items = JSON.parse(message.slice(message.indexOf("Translate:\n") + 11));
+    return { l: "ja", r: items.map(({ i, t }) => ({ i, t: translate(t) })) };
+  }
+  if (keys.includes("s")) return MENU;
+  if (keys.includes("lemma")) {
+    return {
+      lemma: "休館", reading: "きゅうかん", partOfSpeech: "sostantivo", meanings: ["chiusura di un museo o di una biblioteca"],
+      note: "Si usa solo per gli edifici aperti al pubblico.", example: { source: "月曜日は休館です。", target: "Il lunedì è chiuso." },
+    };
+  }
+  if (keys.includes("points")) {
+    return { title: "Chiusura del 12 gennaio", points: ["Il 12 gennaio l'edificio resta chiuso tutto il giorno.", "Chi ha prenotato riceverà un avviso."] };
+  }
+  return { terms: [{ s: "Mira", t: "Mira" }, { s: "Grey Harbour", t: "Porto Grigio" }] };
+}
+
+http.createServer((request, response) => {
+  let body = "";
+  request.on("data", (part) => { body += part; });
+  request.on("end", () => {
+    const { messages, response_format: format, stream } = JSON.parse(body || "{}");
+    const content = messages.at(-1).content;
+    const message = typeof content === "string" ? content : content.find((part) => part.type === "text").text;
+    const text = format ? JSON.stringify(structured(format.json_schema.schema, message))
+      : "L'incontro riguardava l'apertura della nuova sede.\n\n- **Data:** 3 marzo [00:04]\n- **Da fare:** Anna prenota la sala entro venerdì";
+    const usage = { prompt_tokens: 200, completion_tokens: 60 };
+    if (stream) {
+      response.writeHead(200, { "content-type": "text/event-stream" });
+      for (const word of text.split(/(?<= )/)) response.write(`data: ${JSON.stringify({ choices: [{ delta: { content: word } }] })}\n\n`);
+      response.end(`data: ${JSON.stringify({ choices: [{ delta: {}, finish_reason: "stop" }], usage })}\n\ndata: [DONE]\n\n`);
+    } else {
+      response.writeHead(200, { "content-type": "application/json" });
+      response.end(JSON.stringify({ choices: [{ message: { content: text }, finish_reason: "stop" }], usage }));
+    }
+  });
+}).listen(8099, () => console.log("Listening on 8099"));
