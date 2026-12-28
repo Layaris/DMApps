@@ -30,6 +30,14 @@ open ScreenLingo.xcodeproj
 
 Choose your team in Signing & Capabilities for the app and its extensions. `Scripts/build.sh` makes an `.ipa` without an account, to be signed with a tool such as Sideloadly. Every build on GitHub keeps that file as an artifact.
 
+### Install without a Mac
+
+1. In the Actions tab open the latest green run and download the `ScreenLingo.ipa` artifact. It is a zip that contains the `.ipa`.
+2. On Windows install [Sideloadly](https://sideloadly.io), connect the iPhone with a cable, choose the `.ipa` and sign it with your Apple account.
+3. On the iPhone allow the developer in Settings, General, VPN & Device Management, and turn on Developer Mode in Settings, Privacy & Security.
+
+With a free Apple account the signature lasts seven days, after which the app has to be installed again. The app and its four extensions take five of the ten identifiers such an account has each week.
+
 ## Code
 
 | Folder | Contents |
@@ -44,6 +52,7 @@ Choose your team in Signing & Capabilities for the app and its extensions. `Scri
 ```sh
 swift test --package-path Packages/ScreenLingoCore
 cd Tests/web && npm install && npm test
+Scripts/test-interface.sh # on a Mac: walks through the app in a simulator and keeps a picture of every screen
 ```
 
 API keys are typed in the app and kept in the Keychain. Never commit one.
