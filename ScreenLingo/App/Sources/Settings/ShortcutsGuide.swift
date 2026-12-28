@@ -8,14 +8,34 @@ struct ShortcutsGuide: View {
 
     var body: some View {
         List {
-            Section {
-                GuideStep(1, "In the Shortcuts app, make a shortcut with Take Screenshot, followed by Translate an image from ScreenLingo.")
-                GuideStep(2, "In Settings, Action Button, choose Shortcut and pick it. For Back Tap, look in Accessibility, Touch.")
-                OpenShortcutsButton()
-            } header: {
-                Text("Translate any screen with one press")
-            } footer: {
-                Text("The translation appears over the app you are using, without opening ScreenLingo.")
+            if ReadyShortcut.isAvailable {
+                Section {
+                    AddShortcutButton(.screen)
+                    AddShortcutButton(.panel)
+                } header: {
+                    Text("Translate any screen with one press")
+                } footer: {
+                    Text("Both take a screenshot. The first shows it over the whole screen, with the translations where the texts stand; the second lists them in a panel, over the app you are using.")
+                }
+            } else {
+                Section("Translate any screen with one press") {
+                    GuideStep(1, "In the Shortcuts app, make a shortcut with Take Screenshot, followed by Translate a screenshot in place from ScreenLingo.")
+                    OpenShortcutsButton()
+                }
+            }
+            Section("Where to put the shortcut") {
+                LabeledContent("Action button") { Text("Settings, Action Button, Shortcut") }
+                LabeledContent("Control Center") { Text("Hold a free spot, Add a Control, Shortcut") }
+                LabeledContent("Back Tap") { Text("Settings, Accessibility, Touch, Back Tap") }
+            }
+            if ReadyShortcut.isAvailable {
+                Section {
+                    AddShortcutButton(.screenshots)
+                } header: {
+                    Text("Every screenshot you take")
+                } footer: {
+                    Text("Translates each screenshot in a panel as soon as it is saved. After adding it, turn on its automation in Shortcuts.")
+                }
             }
             Section {
                 GuideStep(1, "Turn on ScreenLingo and allow it on all websites.")

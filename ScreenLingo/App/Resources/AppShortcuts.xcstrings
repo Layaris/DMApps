@@ -1,62 +1,6 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "Photograph and translate with ${applicationName}": {
-      "localizations": {
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fotografa e traduci con ${applicationName}"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fotografiar y traducir con ${applicationName}"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Photographier et traduire avec ${applicationName}"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mit ${applicationName} fotografieren und übersetzen"
-          }
-        }
-      }
-    },
-    "Start captions with ${applicationName}": {
-      "localizations": {
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Avvia i sottotitoli con ${applicationName}"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Iniciar subtítulos con ${applicationName}"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Démarrer les sous-titres avec ${applicationName}"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Untertitel mit ${applicationName} starten"
-          }
-        }
-      }
-    },
     "Translate the screen with ${applicationName}": {
       "localizations": {
         "it": {
@@ -81,6 +25,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bildschirm mit ${applicationName} übersetzen"
+          }
+        }
+      }
+    },
+    "Start captions with ${applicationName}": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avvia i sottotitoli con ${applicationName}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar subtítulos con ${applicationName}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lancer les sous-titres avec ${applicationName}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Untertitel mit ${applicationName} starten"
+          }
+        }
+      }
+    },
+    "Photograph and translate with ${applicationName}": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotografa e traduci con ${applicationName}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotografiar y traducir con ${applicationName}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photographier et traduire avec ${applicationName}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit ${applicationName} fotografieren und übersetzen"
           }
         }
       }

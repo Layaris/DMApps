@@ -6,27 +6,49 @@ import Foundation
 import ImageIO
 
 /// Plays the part of the screen in the simulator, which cannot capture: the picture named by
-/// `SIMULATED_SCREEN` arrives as a frame, and everything after that is the real thing.
+/// `SIMULATED_SCREEN` arrives as a frame, again each time the file is replaced, and everything after
+/// that is the real thing.
 final class ScreenCapture {
     let mailbox = FrameMailbox()
     var onEvent: (CaptureEvent) -> Void = { _ in }
     var onAudio: (@Sendable (CMSampleBuffer) -> Void)?
 
+    private var following: Task<Void, Never>?
     private static let picture = ProcessInfo.processInfo.environment["SIMULATED_SCREEN"]
 
     static var isSupported: Bool { picture != nil }
 
     func request(audio: Bool) {
-        guard let path = Self.picture, let buffer = Self.buffer(from: URL(filePath: path)) else {
+        guard let picture = Self.picture.map({ URL(filePath: $0) }), show(picture) else {
             onEvent(.failed("The picture of the simulated screen cannot be read."))
             return
         }
-        let bounds = CGRect(origin: .zero, size: buffer.pixelSize)
-        mailbox.put { ScreenFrame(buffer: buffer, orientation: .up, content: bounds, number: $0) }
         onEvent(.started)
+        following = Task { [weak self] in
+            var shown = Self.date(of: picture)
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(150))
+                let date = Self.date(of: picture)
+                if date != shown, self?.show(picture) == true { shown = date }
+            }
+        }
     }
 
-    func stop() async { mailbox.clear() }
+    func stop() async {
+        following?.cancel()
+        mailbox.clear()
+    }
+
+    private func show(_ picture: URL) -> Bool {
+        guard let buffer = Self.buffer(from: picture) else { return false }
+        let bounds = CGRect(origin: .zero, size: buffer.pixelSize)
+        mailbox.put { ScreenFrame(buffer: buffer, orientation: .up, content: bounds, number: $0) }
+        return true
+    }
+
+    private static func date(of file: URL) -> Date? {
+        try? FileManager.default.attributesOfItem(atPath: file.path(percentEncoded: false))[.modificationDate] as? Date
+    }
 
     private static func buffer(from file: URL) -> CVPixelBuffer? {
         guard let source = CGImageSourceCreateWithURL(file as CFURL, nil),

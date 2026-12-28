@@ -13,12 +13,16 @@ It needs iOS 27. There is no server, no account and no daily limit: translations
 - **Voice.** Captions of what is said around you or on the phone, two-language conversations, recordings and videos, searchable transcripts with summaries.
 - **Read.** A browser that translates in place, EPUB and text books, CBZ comics and PDFs, and a Safari extension.
 - **Text.** Typed text, word meanings, saved phrases, plus shortcuts, widgets, controls and the Translate menu of other apps.
+- **Shortcuts.** Ready to add from the settings: the screen translated in place with one press (Action button, Control Center or Back Tap), every screenshot translated as it is saved, and the notifications of other apps shown again in your language.
 
 ## Limits set by iOS
 
 - iOS asks for permission each time the screen capture starts, and shows one floating window at a time.
 - Apps that block recording, such as some video services and banks, appear black.
 - The simulator has neither screen capture nor Apple Translate; those need a device.
+
+- An app cannot make an automation or switch it on. The ones ScreenLingo brings are confirmed and turned on by hand in Shortcuts.
+- Shortcuts only imports files signed by Apple. `Design/shortcuts.py` describes the four in `App/Resources/Shortcuts`, writes them to be signed again after a change, and checks the signed ones.
 
 ## Build
 
@@ -33,7 +37,7 @@ Choose your team in Signing & Capabilities for the app and its extensions. `Scri
 ### Install without a Mac
 
 1. In the Actions tab open the latest green run and download the `ScreenLingo.ipa` artifact. It is a zip that contains the `.ipa`.
-2. On Windows install [Sideloadly](https://sideloadly.io), connect the iPhone with a cable, choose the `.ipa` and sign it with your Apple account.
+2. On Windows install [Sideloadly](https://sideloadly.io), connect the iPhone with a cable, choose the `.ipa` and sign it with your Apple account. Keep the identifier `app.screenlingo.ios`: the ready-made shortcuts call the app by it.
 3. On the iPhone allow the developer in Settings, General, VPN & Device Management, and turn on Developer Mode in Settings, Privacy & Security.
 
 With a free Apple account the signature lasts seven days, after which the app has to be installed again. The app and its four extensions take five of the ten identifiers such an account has each week.
