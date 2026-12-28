@@ -1,0 +1,6 @@
+{
+  "name": "glossa-web-tests",
+  "private": true,
+  "scripts": { "test": "node --test" },
+  "devDependencies": { "playwright": "^1.56.0" }
+}

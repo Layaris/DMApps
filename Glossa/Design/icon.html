@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8">
+<!-- Source of the icon: a letter with its gloss, the small reading printed over a word.
+     render.js draws the appearances iOS asks for. Fonts: Inter Display and IPA Gothic. -->
+<style>
+  body { margin: 0 }
+  svg { display: block; width: 100vw; height: 100vh }
+  .light { --back: #ffd60a; --ink: #000; --gloss: #000 }
+  .dark { --back: #141414; --ink: #fff; --gloss: #ffd60a }
+  .tinted { --back: #000; --ink: #fff; --gloss: #b0b0b5 }
+  .letter { font: 900 860px "Inter Display"; fill: var(--ink) }
+  .gloss { font: 250px IPAGothic; fill: var(--gloss); stroke: var(--gloss); stroke-width: 22; stroke-linejoin: round }
+</style>
+<svg viewBox="0 0 1024 1024" text-anchor="middle">
+  <rect width="1024" height="1024" fill="var(--back)"/>
+  <text class="letter" x="512" y="862">a</text>
+  <text class="gloss" x="516" y="330">あ</text>
+</svg>

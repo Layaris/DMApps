@@ -1,0 +1,29 @@
+{
+  "name": {
+    "message": "Glossa"
+  },
+  "description": {
+    "message": "Translates pages, selections, pictures and video subtitles."
+  },
+  "page": {
+    "message": "This page"
+  },
+  "original": {
+    "message": "Original"
+  },
+  "both": {
+    "message": "Original and translation"
+  },
+  "only": {
+    "message": "Translation only"
+  },
+  "selection": {
+    "message": "Translate the selection"
+  },
+  "working": {
+    "message": "Translating…"
+  },
+  "closed": {
+    "message": "This page cannot be translated."
+  }
+}

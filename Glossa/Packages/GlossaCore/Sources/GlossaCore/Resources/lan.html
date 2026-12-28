@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glossa</title>
+<style>
+  :root { --size: 34px; --paper: #fff; --ink: #111113; --quiet: #6a6a70; --rule: #e3e3e6; color-scheme: light; }
+  :root[data-theme=dark] { --paper: #111113; --ink: #f5f5f7; --quiet: #9a9aa2; --rule: #2c2c30; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.4 -apple-system, "Segoe UI", system-ui, sans-serif; }
+  header { position: sticky; top: 0; display: flex; gap: 8px; align-items: center; padding: 10px 20px; background: var(--paper); border-bottom: 1px solid var(--rule); }
+  header strong { margin-right: auto; font-weight: 700; }
+  #state { width: 9px; height: 9px; border-radius: 50%; background: var(--quiet); }
+  #state.on { background: #ffd60a; }
+  button { font: inherit; color: inherit; background: none; border: 1px solid var(--rule); border-radius: 8px; min-width: 40px; height: 36px; padding: 0 10px; cursor: pointer; }
+  button:focus-visible { outline: 3px solid #ffd60a; outline-offset: 1px; }
+  main { padding: 24px 20px 40vh; max-width: 70rem; margin: auto; }
+  article { margin: 0 0 1.1em; font-size: var(--size); line-height: 1.28; font-weight: 600; text-wrap: pretty; overflow-wrap: anywhere; }
+  article small { display: block; font-size: .5em; line-height: 1.35; font-weight: 400; color: var(--quiet); margin-bottom: .2em; }
+  body.plain small { display: none; }
+  article.draft { opacity: .6; }
+  #empty { color: var(--quiet); }
+</style>
+</head>
+<body>
+<header>
+  <span id="state" role="img" aria-label="offline"></span><strong>Glossa</strong>
+  <button id="smaller" aria-label="Smaller text">A−</button><button id="larger" aria-label="Larger text">A+</button>
+  <button id="original" aria-label="Show the original" aria-pressed="true">文</button>
+  <button id="theme" aria-label="Dark theme">◐</button>
+</header>
+<main id="lines" aria-live="polite"><p id="empty"></p></main>
+<script>
+  const root = document.documentElement, lines = document.getElementById("lines"), state = document.getElementById("state");
+  const saved = JSON.parse(localStorage.getItem("glossa") ?? "{}");
+  const view = { size: 34, dark: matchMedia("(prefers-color-scheme: dark)").matches, original: true, ...saved };
+  function apply() {
+    root.style.setProperty("--size", view.size + "px");
+    root.dataset.theme = view.dark ? "dark" : "light";
+    document.body.classList.toggle("plain", !view.original);
+    document.getElementById("original").setAttribute("aria-pressed", view.original);
+    localStorage.setItem("glossa", JSON.stringify(view));
+  }
+  const on = (id, action) => document.getElementById(id).addEventListener("click", () => { action(); apply(); });
+  on("smaller", () => view.size = Math.max(16, view.size - 4));
+  on("larger", () => view.size = Math.min(96, view.size + 4));
+  on("original", () => view.original = !view.original);
+  on("theme", () => view.dark = !view.dark);
+  apply();
+
+  const events = new EventSource("events" + location.search);
+  events.onopen = () => { state.className = "on"; state.setAttribute("aria-label", "connected"); };
+  events.onerror = () => { state.className = ""; state.setAttribute("aria-label", "offline"); };
+  events.onmessage = ({ data }) => {
+    const { lines: rows } = JSON.parse(data);
+    const isAtEnd = innerHeight + scrollY >= document.body.scrollHeight - 80;
+    document.getElementById("empty")?.remove();
+    const wanted = new Set(rows.map((row) => "l" + row.id));
+    for (const old of [...lines.children]) if (!wanted.has(old.id)) old.remove();
+    rows.forEach((row, index) => {
+      let item = document.getElementById("l" + row.id);
+      if (!item) {
+        item = document.createElement("article");
+        item.id = "l" + row.id;
+        item.append(document.createElement("small"), document.createElement("span"));
+      }
+      item.className = row.translation ? "" : "draft";
+      item.children[0].textContent = row.translation ? row.source : "";
+      item.children[1].textContent = row.translation ?? row.source;
+      if (lines.children[index] !== item) lines.insertBefore(item, lines.children[index] ?? null);
+    });
+    if (isAtEnd) scrollTo({ top: document.body.scrollHeight });
+  };
+</script>
+</body>
+</html>

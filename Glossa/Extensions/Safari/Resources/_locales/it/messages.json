@@ -1,0 +1,29 @@
+{
+  "name": {
+    "message": "Glossa"
+  },
+  "description": {
+    "message": "Traduce pagine, selezioni, immagini e sottotitoli dei video."
+  },
+  "page": {
+    "message": "Questa pagina"
+  },
+  "original": {
+    "message": "Originale"
+  },
+  "both": {
+    "message": "Originale e traduzione"
+  },
+  "only": {
+    "message": "Solo traduzione"
+  },
+  "selection": {
+    "message": "Traduci la selezione"
+  },
+  "working": {
+    "message": "Traduzione in corso…"
+  },
+  "closed": {
+    "message": "Questa pagina non si può tradurre."
+  }
+}

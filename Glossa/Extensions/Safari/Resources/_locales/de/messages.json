@@ -1,0 +1,29 @@
+{
+  "name": {
+    "message": "Glossa"
+  },
+  "description": {
+    "message": "Übersetzt Seiten, Auswahlen, Bilder und Untertitel."
+  },
+  "page": {
+    "message": "Diese Seite"
+  },
+  "original": {
+    "message": "Original"
+  },
+  "both": {
+    "message": "Original und Übersetzung"
+  },
+  "only": {
+    "message": "Nur Übersetzung"
+  },
+  "selection": {
+    "message": "Auswahl übersetzen"
+  },
+  "working": {
+    "message": "Wird übersetzt…"
+  },
+  "closed": {
+    "message": "Diese Seite lässt sich nicht übersetzen."
+  }
+}

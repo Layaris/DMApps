@@ -1,0 +1,51 @@
+<img src="App/Resources/Assets.xcassets/AppIcon.appiconset/light.png" width="96" alt="">
+
+# Glossa
+
+Glossa translates what is on the screen of an iPhone or iPad, over any app, in a floating window. It also reads photos, menus, voices, web pages, comics and books.
+
+It needs iOS 27. There is no server, no account and no daily limit: translations run on the device with Apple Translate, or with your own key for Claude, OpenAI, Gemini, DeepL, Google Translate or a server of yours.
+
+## What it does
+
+- **Screen.** Captures the screen and shows the translation in a Picture in Picture window: the whole screen, the part next to the window, a fixed area such as subtitles, copied text only, or the browser of another device on the same network.
+- **Images.** Photos, long screenshots joined into one, straightened pages, key points, and restaurant menus with converted prices and an order to show the staff.
+- **Voice.** Captions of what is said around you or on the phone, two-language conversations, recordings and videos, searchable transcripts with summaries.
+- **Read.** A browser that translates in place, EPUB and text books, CBZ comics and PDFs, and a Safari extension.
+- **Text.** Typed text, word meanings, saved phrases, plus shortcuts, widgets, controls and the Translate menu of other apps.
+
+## Limits set by iOS
+
+- iOS asks for permission each time the screen capture starts, and shows one floating window at a time.
+- Apps that block recording, such as some video services and banks, appear black.
+- The simulator has neither screen capture nor Apple Translate; those need a device.
+
+## Build
+
+```sh
+brew install xcodegen
+xcodegen
+open Glossa.xcodeproj
+```
+
+Choose your team in Signing & Capabilities for the app and its extensions. `Scripts/build.sh` makes an `.ipa` without an account, to be signed with a tool such as Sideloadly. Every build on GitHub keeps that file as an artifact.
+
+## Code
+
+| Folder | Contents |
+| --- | --- |
+| `Packages/GlossaCore` | Everything that does not need iOS: languages, layout, engines, captions, books. Tests run on Linux too. |
+| `Packages/GlossaKit` | What the app and its extensions share: keys, preferences, text recognition, Apple Translate. |
+| `App` | The app. |
+| `Extensions` | Selected text, share sheet, widgets and controls, Safari. |
+| `Tests/web` | The page translator and the Safari extension in a real browser. |
+| `Resources` | Texts of the interface. `Design/strings.py` lists the ones a translation is missing for. |
+
+```sh
+swift test --package-path Packages/GlossaCore
+cd Tests/web && npm install && npm test
+```
+
+API keys are typed in the app and kept in the Keychain. Never commit one.
+
+MIT licence.
