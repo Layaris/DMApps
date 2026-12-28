@@ -1,0 +1,36 @@
+name: Probe
+on: { push: { branches: [claude/probe-shortcuts] } }
+permissions: { contents: read }
+jobs:
+  probe:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - name: Sign
+        run: |
+          sw_vers; mkdir -p out
+          python3 probe/shortcuts.py out/plain
+          mkdir -p out/signed
+          for f in out/plain/*.shortcut; do
+            timeout 120 shortcuts sign --mode anyone --input "$f" --output "out/signed/$(basename "$f")" 2>&1 | tail -5; echo "$f ${PIPESTATUS[0]}"
+          done; ls -l out/signed
+      - name: Triggers
+        if: always()
+        run: |
+          clang -fobjc-arc -Wno-arc-performSelector-leaks -framework Foundation probe/triggers.m -o /tmp/triggers && /tmp/triggers > out/triggers.txt 2>&1 || true
+          grep -A12 -iE "Screenshot|Notif" out/triggers.txt | head -150
+      - name: Simulator
+        if: always()
+        run: |
+          xcrun simctl list runtimes; xcrun simctl list devices available | head -40
+          ls /Library/Developer/CoreSimulator/Volumes/ || true
+          for r in /Library/Developer/CoreSimulator/Volumes/*/Library/Developer/CoreSimulator/Profiles/Runtimes/*.simruntime/Contents/Resources/RuntimeRoot; do
+            echo "$r"; ls "$r/Applications" | tr '\n' ' '; ls "$r/System/Library/PrivateFrameworks/WorkflowKit.framework" | head -30
+            find "$r/System/Library/Caches/com.apple.dyld" -type f | head
+            for f in $(find "$r/System/Library/Caches/com.apple.dyld" -type f ! -name '*.map' ! -name '*.atlas'); do LC_ALL=C grep -aoE '(WF|WorkflowTrigger|Trigger)[A-Za-z]*(Trigger|Screenshot)[A-Za-z]*' "$f"; done | sort -u > out/sim-strings.txt
+          done
+          wc -l out/sim-strings.txt; grep -iE "screenshot|notification" out/sim-strings.txt | head -60
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: probe, path: out }
