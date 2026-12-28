@@ -33,7 +33,7 @@ final class FloatingWindow: NSObject {
 
     static var isSupported: Bool {
         #if targetEnvironment(simulator)
-        true // The window cannot open there, but its preview in the app shows the same frames.
+        true // Not on a simulated iPhone, but the preview in the app shows the same frames.
         #else
         AVPictureInPictureController.isPictureInPictureSupported()
         #endif

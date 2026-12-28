@@ -231,6 +231,14 @@ private let screen = TranslationRequest(
         #expect(await bad.calls.value == 1)
     }
 
+    /// The engine on the device does not know every language; the chosen one does the work alone.
+    @Test func failingDraftIsSilent() async {
+        let translator = Translator(engines: .init(
+            draft: StubEngine(identifier: "fast", failure: .unsupportedPair), final: StubEngine(identifier: "good")
+        ))
+        #expect(await collect(translator) == [.texts([3: "good:設定", 7: "good:戻る"], .final)])
+    }
+
     @Test func hiddenDraftOnlyFillsIn() async throws {
         let fast = StubEngine(identifier: "fast")
         let working = Translator(engines: .init(draft: fast, final: StubEngine(identifier: "good"), showsDraft: false))
