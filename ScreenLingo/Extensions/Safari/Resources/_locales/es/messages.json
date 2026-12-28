@@ -1,0 +1,29 @@
+{
+  "name": {
+    "message": "ScreenLingo"
+  },
+  "description": {
+    "message": "Traduce páginas, selecciones, imágenes y subtítulos de vídeos."
+  },
+  "page": {
+    "message": "Esta página"
+  },
+  "original": {
+    "message": "Original"
+  },
+  "both": {
+    "message": "Original y traducción"
+  },
+  "only": {
+    "message": "Solo traducción"
+  },
+  "selection": {
+    "message": "Traducir la selección"
+  },
+  "working": {
+    "message": "Traduciendo…"
+  },
+  "closed": {
+    "message": "Esta página no se puede traducir."
+  }
+}

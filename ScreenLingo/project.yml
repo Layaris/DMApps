@@ -1,0 +1,229 @@
+# The Xcode project is generated from this file: `xcodegen` and open ScreenLingo.xcodeproj.
+name: ScreenLingo
+options:
+  minimumXcodeGenVersion: 2.42.0
+  bundleIdPrefix: app.screenlingo
+  deploymentTarget: { iOS: "27.0" }
+  developmentLanguage: en
+  createIntermediateGroups: true
+  groupSortPosition: top
+fileGroups: [README.md, Design]
+
+packages:
+  ScreenLingoCore: { path: Packages/ScreenLingoCore }
+  ScreenLingoKit: { path: Packages/ScreenLingoKit }
+
+settings:
+  base:
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "6.0"
+    SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+    SWIFT_APPROACHABLE_CONCURRENCY: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    TARGETED_DEVICE_FAMILY: "1,2"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: $(GLOSSA_TEAM)
+
+targetTemplates:
+  Extension:
+    type: app-extension
+    platform: iOS
+    dependencies: [{ package: ScreenLingoKit }, { package: ScreenLingoCore }]
+    entitlements:
+      path: Generated/${target_name}.entitlements
+      properties: &shared
+        com.apple.security.application-groups: [group.app.screenlingo.ios]
+        keychain-access-groups: [$(AppIdentifierPrefix)app.screenlingo.shared]
+
+targets:
+  ScreenLingo:
+    type: application
+    platform: iOS
+    sources:
+      - App/Sources
+      - Extensions/Common/StartIntents.swift
+      - App/Resources
+      - Resources
+    dependencies:
+      - package: ScreenLingoKit
+      - package: ScreenLingoCore
+      - target: SelectedText
+      - target: Share
+      - target: Widgets
+      - target: Safari
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.screenlingo.ios
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    entitlements:
+      path: Generated/ScreenLingo.entitlements
+      properties:
+        <<: *shared
+        com.apple.developer.translation-app: true
+    info:
+      path: Generated/ScreenLingo-Info.plist
+      properties:
+        CFBundleDisplayName: ScreenLingo
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleURLTypes: [{ CFBundleURLName: app.screenlingo.ios, CFBundleURLSchemes: [screenlingo] }]
+        ITSAppUsesNonExemptEncryption: false
+        LSSupportsOpeningDocumentsInPlace: true
+        NSSupportsLiveActivities: true
+        UILaunchScreen: {}
+        UIBackgroundModes: [audio, screen-capture]
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        NSScreenCaptureUsageDescription: ScreenLingo reads the text on the screen to translate it. The pictures never leave the iPhone.
+        NSMicrophoneUsageDescription: ScreenLingo listens to turn speech into translated captions.
+        NSSpeechRecognitionUsageDescription: ScreenLingo transcribes speech on this iPhone to translate it.
+        NSCameraUsageDescription: ScreenLingo photographs signs, pages and menus to translate them.
+        NSLocalNetworkUsageDescription: ScreenLingo shows the translations in the browser of your other devices.
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoadsInWebContent: true
+          NSAllowsLocalNetworking: true
+          # A language model on a computer at home rarely has a certificate.
+          NSExceptionDomains:
+            10.0.0.0/8: { NSExceptionAllowsInsecureHTTPLoads: true }
+            172.16.0.0/12: { NSExceptionAllowsInsecureHTTPLoads: true }
+            192.168.0.0/16: { NSExceptionAllowsInsecureHTTPLoads: true }
+        UTImportedTypeDeclarations:
+          - UTTypeIdentifier: app.screenlingo.cbz
+            UTTypeDescription: Comic book archive
+            UTTypeConformsTo: [public.data, public.archive]
+            UTTypeTagSpecification: { public.filename-extension: [cbz] }
+          - UTTypeIdentifier: app.screenlingo.subtitles
+            UTTypeDescription: Subtitles
+            UTTypeConformsTo: [public.text]
+            UTTypeTagSpecification: { public.filename-extension: [srt, vtt] }
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Books and documents
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [org.idpf.epub-container, app.screenlingo.cbz, com.adobe.pdf, public.plain-text]
+          - CFBundleTypeName: Pictures
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [public.image]
+          - CFBundleTypeName: Recordings, videos and subtitles
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [public.audio, public.movie, app.screenlingo.subtitles]
+
+  SelectedText:
+    templates: [Extension]
+    type: extensionkit-extension
+    sources:
+      - Extensions/SelectedText
+      - Extensions/Common/QuickTranslation.swift
+      - App/Sources/Design/Theme.swift
+      - App/Sources/Design/FailureText.swift
+      - App/Sources/Design/LanguageViews.swift
+      - Resources/Localizable.xcstrings
+    settings:
+      base: { PRODUCT_BUNDLE_IDENTIFIER: app.screenlingo.ios.SelectedText }
+    info:
+      path: Generated/SelectedText-Info.plist
+      properties:
+        CFBundleDisplayName: ScreenLingo
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        com.apple.developer.translation-ui-provider.network-access: true
+        EXAppExtensionAttributes:
+          EXExtensionPointIdentifier: com.apple.public.translation-ui-provider
+
+  Share:
+    templates: [Extension]
+    sources:
+      - Extensions/Share
+      - Extensions/Common/QuickTranslation.swift
+      - App/Sources/Design/Theme.swift
+      - App/Sources/Design/FailureText.swift
+      - App/Sources/Design/LanguageViews.swift
+      - Resources/Localizable.xcstrings
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.screenlingo.ios.Share
+        # Opening the app from the share sheet goes through UIApplication.
+        APPLICATION_EXTENSION_API_ONLY: NO
+    info:
+      path: Generated/Share-Info.plist
+      properties:
+        CFBundleDisplayName: ScreenLingo
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationDictionaryVersion: 2
+              NSExtensionActivationSupportsText: true
+              NSExtensionActivationSupportsWebURLWithMaxCount: 1
+              NSExtensionActivationSupportsImageWithMaxCount: 20
+              NSExtensionActivationSupportsMovieWithMaxCount: 1
+              NSExtensionActivationSupportsFileWithMaxCount: 1
+
+  Widgets:
+    templates: [Extension]
+    sources:
+      - Extensions/Widgets
+      - Extensions/Common/StartIntents.swift
+      - Resources/Localizable.xcstrings
+    settings:
+      base: { PRODUCT_BUNDLE_IDENTIFIER: app.screenlingo.ios.Widgets }
+    info:
+      path: Generated/Widgets-Info.plist
+      properties:
+        CFBundleDisplayName: ScreenLingo
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension: { NSExtensionPointIdentifier: com.apple.widgetkit-extension }
+
+  Safari:
+    templates: [Extension]
+    sources:
+      - Extensions/Safari/SafariWebExtensionHandler.swift
+      - path: Extensions/Safari/Resources
+        excludes: [_locales]
+        buildPhase: resources
+      - path: Extensions/Safari/Resources/_locales
+        type: folder
+        buildPhase: resources
+      - path: Packages/ScreenLingoCore/Sources/ScreenLingoCore/Resources/page.js
+        buildPhase: resources
+    settings:
+      base: { PRODUCT_BUNDLE_IDENTIFIER: app.screenlingo.ios.Safari }
+    info:
+      path: Generated/Safari-Info.plist
+      properties:
+        CFBundleDisplayName: ScreenLingo
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.Safari.web-extension
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SafariWebExtensionHandler
+
+  InterfaceTests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Tests/ui/InterfaceTests.swift]
+    dependencies: [{ target: ScreenLingo }]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.screenlingo.ios.InterfaceTests
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  ScreenLingo:
+    build: { targets: { ScreenLingo: all, InterfaceTests: [test] } }
+    run: { config: Debug }
+    test: { config: Debug, targets: [InterfaceTests] }
+    archive: { config: Release }

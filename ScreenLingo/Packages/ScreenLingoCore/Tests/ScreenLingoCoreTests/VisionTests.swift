@@ -1,0 +1,186 @@
+import Foundation
+import Testing
+@testable import ScreenLingoCore
+
+@Suite struct LanguageTests {
+    @Test func canonicalTags() {
+        #expect(Language("zh_TW").code == "zh-Hant")
+        #expect(Language("zh-Hans-CN").code == "zh-Hans")
+        #expect(Language("en-US").code == "en")
+        #expect(Language("pt").code == "pt-BR")
+        #expect(Language("ja-JP") == .japanese)
+    }
+
+    @Test func scriptsProveLanguages() {
+        #expect(ScriptProfile("設定を開く").provenLanguage == .japanese)
+        #expect(ScriptProfile("안녕하세요 Kim").provenLanguage == .korean)
+        #expect(ScriptProfile("Impostazioni").provenLanguage == nil)
+        #expect(ScriptProfile("12:45 — 98%").hasNoLetters)
+    }
+
+    @Test func hanDependsOnHints() {
+        let detector = LanguageDetector()
+        #expect(detector.language(of: "設定", hints: [.japanese]) == .japanese)
+        #expect(detector.language(of: "這個設定沒有開") == .traditionalChinese)
+        #expect(detector.language(of: "这个设定没有开") == .simplifiedChinese)
+    }
+}
+
+@Suite struct LayoutTests {
+    @Test func paragraphIsJoined() {
+        let blocks = BlockAssembler().blocks(from: [
+            line("The quick brown fox jumps over the", 20, 100, 340, 20),
+            line("lazy dog near the river bank.", 20, 126, 290, 20),
+        ])
+        #expect(blocks.map(\.text) == ["The quick brown fox jumps over the lazy dog near the river bank."])
+    }
+
+    @Test func menuRowsStayApart() {
+        let blocks = BlockAssembler().blocks(from: [
+            line("Wi-Fi", 60, 100, 50, 20),
+            line("Bluetooth", 60, 148, 90, 20),
+            line("Notifications", 60, 196, 120, 20),
+        ])
+        #expect(blocks.count == 3)
+    }
+
+    @Test func titleAndBodyStayApart() {
+        let blocks = BlockAssembler().blocks(from: [
+            line("Breaking news", 20, 60, 260, 34),
+            line("Something happened today in the city", 20, 100, 330, 18),
+        ])
+        #expect(blocks.map(\.text) == ["Breaking news", "Something happened today in the city"])
+    }
+
+    @Test func japaneseJoinsWithoutSpaces() {
+        #expect(LineJoiner.join(["今日はとても", "いい天気です。"]) == "今日はとてもいい天気です。")
+        #expect(LineJoiner.join(["trans-", "lation"]) == "translation")
+        #expect(LineJoiner.join(["안녕", "하세요"]) == "안녕 하세요")
+    }
+
+    @Test func mangaReadsFromTheRight() {
+        let blocks = BlockAssembler(style: .manga).blocks(from: [
+            line("左の", 100, 50, 24, 120, vertical: true),
+            line("右の", 400, 50, 24, 120, vertical: true),
+            line("続き", 372, 50, 24, 100, vertical: true),
+        ])
+        #expect(blocks.map(\.text) == ["右の続き", "左の"])
+        #expect(blocks[0].direction == .vertical)
+    }
+
+    @Test func columnsAreReadOneAtATime() {
+        let blocks = BlockAssembler(style: .document).blocks(from: [
+            line("Left column first line", 20, 100, 200, 18), line("Right column first line", 300, 100, 200, 18),
+            line("left second line here", 20, 122, 200, 18), line("right second line here", 300, 122, 200, 18),
+        ])
+        #expect(blocks.count == 2)
+        #expect(blocks[0].text.hasPrefix("Left") && blocks[0].text.hasSuffix("left second line here"))
+    }
+}
+
+@Suite struct LiveVisionTests {
+    @Test func gateWaitsForStillness() {
+        func signature(_ y: CGFloat) -> FrameSignature {
+            var canvas = Canvas(240, 520)
+            canvas.fill(CGRect(x: 20, y: y, width: 180, height: 60), .black)
+            return canvas.read { FrameSignature($0) }
+        }
+        var gate = ChangeGate()
+        let frames: [(y: CGFloat, time: Double, isRead: Bool)] = [
+            (100, 0, true), (100, 0.1, false), (160, 0.2, false), (220, 0.3, false),
+            (220, 0.4, false), (220, 0.5, true), (220, 0.6, false),
+        ]
+        for frame in frames {
+            let isRead = gate.shouldRead(signature(frame.y), at: frame.time)
+            #expect(isRead == frame.isRead, "at \(frame.time)")
+        }
+    }
+
+    @Test func gateDoesNotWaitForeverOnVideo() {
+        var gate = ChangeGate()
+        var reads = 0
+        for frame in 0..<30 {
+            var canvas = Canvas(240, 520)
+            canvas.fill(CGRect(x: 0, y: CGFloat(frame * 13 % 400), width: 240, height: 90), .black)
+            if canvas.read({ gate.shouldRead(FrameSignature($0), at: Double(frame) * 0.1) }) { reads += 1 }
+        }
+        #expect((4...6).contains(reads))
+    }
+
+    @Test func ownWindowIsNotAChange() {
+        let before = Canvas(240, 520).read { FrameSignature($0) }
+        var canvas = Canvas(240, 520)
+        canvas.fill(CGRect(x: 20, y: 400, width: 200, height: 80), .black)
+        let after = canvas.read { FrameSignature($0) }
+        #expect(after.change(from: before) > 0.05)
+        #expect(after.change(from: before, masking: CGRect(x: 0, y: 0.75, width: 1, height: 0.2)) == 0)
+    }
+
+    @Test(arguments: [CGFloat(150), 260, 420])
+    func windowIsFound(height: CGFloat) throws {
+        let aspect: CGFloat = 16 / 9
+        let window = CGRect(x: 60, y: 700, width: height * aspect, height: height)
+        var canvas = Canvas(900, 1900, RGB(240, 240, 245))
+        // Distractors: a yellow button and a yellow bar.
+        canvas.fill(CGRect(x: 100, y: 100, width: 300, height: 90), WindowMark.color)
+        canvas.fill(CGRect(x: 800, y: 300, width: 8, height: 900), WindowMark.color)
+        canvas.fill(window, RGB(20, 20, 22))
+        for stroke in WindowMark.strokes(in: window.size) {
+            canvas.fill(stroke.offsetBy(dx: window.minX, dy: window.minY), WindowMark.color)
+        }
+        let found = try #require(canvas.read { WindowLocator(aspectRatio: aspect).locate(in: $0) })
+        #expect(abs(found.minX - window.minX) < 12 && abs(found.minY - window.minY) < 12)
+        #expect(abs(found.width - window.width) < 24)
+    }
+
+    @Test func noWindowNoMatch() {
+        var canvas = Canvas(900, 1900)
+        canvas.fill(CGRect(x: 100, y: 100, width: 300, height: 90), WindowMark.color)
+        #expect(canvas.read { WindowLocator(aspectRatio: 1.7).locate(in: $0) } == nil)
+    }
+
+    @Test func cropKeepsPixels() {
+        var canvas = Canvas(40, 30)
+        canvas.fill(CGRect(x: 10, y: 5, width: 1, height: 1), RGB(9, 8, 7))
+        let (size, color, outside) = canvas.read { view in
+            let part = view.cropped(to: CGRect(x: 10, y: 5, width: 100, height: 10))
+            return (part?.bounds.size, part?[0, 0], view.cropped(to: CGRect(x: 50, y: 0, width: 5, height: 5)) == nil)
+        }
+        #expect(size == CGSize(width: 30, height: 10) && color == RGB(9, 8, 7) && outside)
+    }
+
+    @Test func colorsAreSampled() {
+        var canvas = Canvas(300, 100, RGB(18, 18, 20))
+        for index in 0..<12 {
+            canvas.fill(CGRect(x: 40 + index * 14, y: 40, width: 4, height: 20), RGB(240, 200, 90))
+        }
+        let colors = canvas.read { ColorSampler($0).colors(of: CGRect(x: 38, y: 38, width: 170, height: 24)) }
+        #expect(colors.background == RGB(18, 18, 20))
+        #expect(colors.ink == RGB(240, 200, 90))
+        #expect(colors.isFlat)
+    }
+
+    @Test func trackerKeepsIdentityAndText() {
+        func block(_ text: String, y: CGFloat, confidence: Double = 0.9) -> TextBlock {
+            TextBlock(text: text, frame: CGRect(x: 10, y: y, width: 200, height: 20), glyphSize: 20, confidence: confidence)
+        }
+        var tracker = BlockTracker()
+        let first = tracker.update(with: [block("Settings and privacy", y: 100), block("OK", y: 200)])
+        let second = tracker.update(with: [block("Settlngs and privacy", y: 60), block("ON", y: 160)])
+        #expect(second[0].id == first[0].id)
+        #expect(second[0].block.text == "Settings and privacy")
+        #expect(second[0].block.frame.minY == 60)
+        #expect(second[1].id != first[1].id)
+        let typed = tracker.update(with: [block("Settings and privacy policy", y: 60)])
+        #expect(typed[0].id == first[0].id && typed[0].block.text == "Settings and privacy policy")
+    }
+
+    @Test func echoIsDropped() {
+        var filter = EchoFilter()
+        filter.remember(["Impostazioni e privacy"])
+        let lines = [line("Impostazioni e", 0, 0, 100, 20), line("Settings", 0, 40, 100, 20)]
+        #expect(filter.external(lines, window: nil).map(\.text) == ["Settings"])
+        let window = CGRect(x: 0, y: 30, width: 200, height: 60)
+        #expect(filter.external(lines, window: window).map(\.text) == ["Impostazioni e"])
+    }
+}
