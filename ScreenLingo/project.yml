@@ -217,6 +217,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.screenlingo.ios.InterfaceTests
+        SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated # XCTestCase itself is not on the main actor
         GENERATE_INFOPLIST_FILE: YES
 
 schemes:

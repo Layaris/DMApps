@@ -3,17 +3,15 @@ import XCTest
 /// Walks through the app as a person would, with a stand-in for the language model, and keeps a
 /// picture of every screen. `Scripts/test-interface.sh` starts the stand-in and runs this.
 final class InterfaceTests: XCTestCase {
-    private var app: XCUIApplication!
+    @MainActor private lazy var app = {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(it)", "-AppleLocale", "it_IT"]
+        return app
+    }()
     private static let fixtures = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "Fixtures")
 
-    override func setUp() {
-        continueAfterFailure = true
-        app = XCUIApplication()
-        app.launchArguments = ["-AppleLanguages", "(it)", "-AppleLocale", "it_IT"]
-    }
-
     /// The app reads its preferences from the defaults, which launch arguments can stand in for.
-    private func launch(hasSeenWelcome: Bool = true) {
+    @MainActor private func launch(hasSeenWelcome: Bool = true) {
         let preferences = """
             {"hasSeenWelcome": \(hasSeenWelcome), "engine": "custom", "customServer": "http://localhost:8099/v1",
              "customModel": "test", "showsDraft": false, "homeCurrency": "EUR", "target": "it"}
@@ -23,39 +21,39 @@ final class InterfaceTests: XCTestCase {
         app.launch()
     }
 
-    private func keep(_ name: String) {
+    @MainActor private func keep(_ name: String) {
         let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         picture.name = name
         picture.lifetime = .keepAlways
         add(picture)
     }
 
-    private func open(_ fixture: String) { app.open(Self.fixtures.appending(path: fixture)) }
+    @MainActor private func open(_ fixture: String) { app.open(Self.fixtures.appending(path: fixture)) }
 
-    private func tab(_ name: String) {
+    @MainActor private func tab(_ name: String) {
         let button = app.tabBars.buttons[name].firstMatch
         XCTAssert(button.waitForExistence(timeout: 10), "No tab \(name)")
         button.tap()
     }
 
-    private func text(containing part: String) -> XCUIElement {
+    @MainActor private func text(containing part: String) -> XCUIElement {
         app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch
     }
 
-    private func expect(_ part: String, _ picture: String, timeout: TimeInterval = 20) {
+    @MainActor private func expect(_ part: String, _ picture: String, timeout: TimeInterval = 20) {
         let isThere = text(containing: part).waitForExistence(timeout: timeout)
         keep(picture)
         XCTAssert(isThere, "\(picture): nothing says “\(part)”")
     }
 
-    func testWelcome() {
+    @MainActor func testWelcome() {
         launch(hasSeenWelcome: false)
         expect("Leggi qualsiasi schermata", "welcome")
         app.buttons["Inizia"].tap()
         expect("Avvia la traduzione", "screen")
     }
 
-    func testTabs() {
+    @MainActor func testTabs() {
         launch()
         for (index, name) in ["Schermo", "Immagini", "Voce", "Leggi", "Testo"].enumerated() {
             tab(name)
@@ -68,7 +66,7 @@ final class InterfaceTests: XCTestCase {
     }
 
     /// The simulator plays the part of the screen; reading, translating and drawing are the real ones.
-    func testLiveScreen() {
+    @MainActor func testLiveScreen() {
         app.launchEnvironment["SIMULATED_SCREEN"] = Self.fixtures.appending(path: "chat.png").path(percentEncoded: false)
         launch()
         app.buttons["Avvia la traduzione"].tap()
@@ -81,7 +79,7 @@ final class InterfaceTests: XCTestCase {
         XCTAssert(app.buttons["Avvia la traduzione"].waitForExistence(timeout: 5))
     }
 
-    func testNotification() {
+    @MainActor func testNotification() {
         launch()
         app.buttons["Impostazioni"].firstMatch.tap()
         text(containing: "Notifiche delle altre app").tap()
@@ -102,7 +100,7 @@ final class InterfaceTests: XCTestCase {
         XCTAssert(isThere, "No translated notification")
     }
 
-    func testText() {
+    @MainActor func testText() {
         launch()
         tab("Testo")
         let field = app.textViews.firstMatch.exists ? app.textViews.firstMatch : app.textFields.firstMatch
@@ -111,31 +109,31 @@ final class InterfaceTests: XCTestCase {
         expect("Il porto era silenzioso.", "text")
     }
 
-    func testImage() {
+    @MainActor func testImage() {
         launch()
         open("notice.png")
         expect("Avviso di chiusura", "image", timeout: 60)
     }
 
-    func testBook() {
+    @MainActor func testBook() {
         launch()
         open("Harbour.txt")
         expect("Il porto era silenzioso.", "novel")
     }
 
-    func testComic() {
+    @MainActor func testComic() {
         launch()
         open("Rain.cbz")
         expect("Traduzione di:", "comic", timeout: 60)
     }
 
-    func testTranscript() {
+    @MainActor func testTranscript() {
         launch()
         open("Meeting.srt")
         expect("Traduzione di:", "transcript")
     }
 
-    func testPage() {
+    @MainActor func testPage() {
         launch()
         tab("Leggi")
         let field = app.textFields.firstMatch
@@ -145,7 +143,7 @@ final class InterfaceTests: XCTestCase {
         expect("Traduzione di:", "page", timeout: 40)
     }
 
-    func testSettings() {
+    @MainActor func testSettings() {
         launch()
         app.buttons["Impostazioni"].firstMatch.tap()
         expect("Stile", "settings")
@@ -162,7 +160,7 @@ final class InterfaceTests: XCTestCase {
         }
     }
 
-    func testLargeTypeAndDarkMode() {
+    @MainActor func testLargeTypeAndDarkMode() {
         app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
         XCUIDevice.shared.appearance = .dark
         defer { XCUIDevice.shared.appearance = .light }
