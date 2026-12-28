@@ -26,7 +26,7 @@ final class DemoTests: XCTestCase {
             _ = safari.wait(for: .runningForeground, timeout: 60)
             for _ in 0..<12 {
                 if isShown(words) { sleep(2); return }
-                for label in ["Continua", "Non ora", "Chiudi"] { let button = safari.buttons[label].firstMatch; if button.exists { button.tap(); sleep(1) } }
+                for label in ["Continua", "Non ora", "Chiudi"] { let button = safari.buttons[label].firstMatch; if button.exists, button.isHittable { button.tap(); sleep(1) } }
                 sleep(2)
             }
             print("DEMO page \(name) not there, take \(take)")
@@ -100,7 +100,9 @@ final class DemoTests: XCTestCase {
         sleep(2)
         XCUIDevice.shared.press(.action)
         let translated = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "gamberi")).firstMatch
-        print("DEMO translated \(translated.waitForExistence(timeout: 40)) \(Date().timeIntervalSince1970)")
+        let isThere = translated.waitForExistence(timeout: 60)
+        print("DEMO translated \(isThere) \(Date().timeIntervalSince1970)")
+        XCTAssert(isThere)
         sleep(5)
         let tree = XCTAttachment(string: app.debugDescription); tree.name = "shot-tree"; tree.lifetime = .keepAlways; add(tree)
         for label in ["Mostra l’originale", "Mostra l'originale", "Mostra la traduzione"] {

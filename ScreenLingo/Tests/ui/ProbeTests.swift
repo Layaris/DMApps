@@ -50,10 +50,10 @@ final class ProbeTests: XCTestCase {
         XCTAssert(target.waitForExistence(timeout: 20)); sleep(3); keep("\(name)-sheet")
         app.cells.matching(NSPredicate(format: "label == %@", "Shortcuts")).firstMatch.tap()
         let add = shortcuts.buttons["Add Shortcut"].firstMatch
-        XCTAssert(add.waitForExistence(timeout: 40)); keep("\(name)-add"); add.tap(); sleep(3); keep("\(name)-added", shortcuts)
+        XCTAssert(add.waitForExistence(timeout: 90)); keep("\(name)-add"); add.tap(); sleep(3); keep("\(name)-added", shortcuts)
     }
     @MainActor func test1Screen() { share("Action button", "Translate the whole screen", "screen") }
-    @MainActor func test2Notifications() {
+    @MainActor func test6Notifications() {
         share("Notifications from other apps", "Translate notifications", "notify")
         look("Translate notifications", "notify-look")
         let off = shortcuts.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Automation is turned off")).firstMatch
@@ -91,7 +91,8 @@ final class ProbeTests: XCTestCase {
         for step in 0..<12 { sleep(2); keep("\(name)-\(step)")
             for label in ["Always Allow", "Allow", "Allow Always"] { let b = home.buttons[label].firstMatch; if b.exists { b.tap(); print("PROBE run tapped \(label)"); break } } }
         keep("\(name)-home", home); keep("\(name)-app", app)
+        XCTAssert(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "gamberi")).firstMatch.exists)
     }
     @MainActor func test4Run() { run("run") }
-    @MainActor func test5RunAgain() { run("again") }
+    @MainActor func test5Again() { run("again") }
 }
