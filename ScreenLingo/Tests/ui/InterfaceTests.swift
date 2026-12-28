@@ -67,6 +67,41 @@ final class InterfaceTests: XCTestCase {
         }
     }
 
+    /// The simulator plays the part of the screen; reading, translating and drawing are the real ones.
+    func testLiveScreen() {
+        app.launchEnvironment["SIMULATED_SCREEN"] = Self.fixtures.appending(path: "chat.png").path(percentEncoded: false)
+        launch()
+        app.buttons["Avvia la traduzione"].tap()
+        expect("ingresso principale", "live", timeout: 40)
+        app.swipeUp()
+        keep("live-lines")
+        app.buttons["Pausa"].tap()
+        XCTAssert(app.buttons["Riprendi"].waitForExistence(timeout: 5))
+        app.buttons["Ferma"].tap()
+        XCTAssert(app.buttons["Avvia la traduzione"].waitForExistence(timeout: 5))
+    }
+
+    func testNotification() {
+        launch()
+        app.buttons["Impostazioni"].firstMatch.tap()
+        text(containing: "Notifiche delle altre app").tap()
+        keep("notifications-guide")
+        let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        if app.buttons["Consenti le notifiche"].waitForExistence(timeout: 5) {
+            app.buttons["Consenti le notifiche"].tap()
+            let allow = home.alerts.buttons.element(boundBy: 1)
+            if allow.waitForExistence(timeout: 10) { allow.tap() }
+        }
+        let example = app.buttons["Invia un esempio"]
+        XCTAssert(example.waitForExistence(timeout: 10))
+        example.tap()
+        let banner = home.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", "ingresso principale")).firstMatch
+        let isThere = banner.waitForExistence(timeout: 20)
+        keep("notification")
+        XCTAssert(isThere, "No translated notification")
+    }
+
     func testText() {
         launch()
         tab("Testo")

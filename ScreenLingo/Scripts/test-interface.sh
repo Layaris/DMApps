@@ -8,16 +8,21 @@ rm -rf build/interface.xcresult build/pictures
 node Tests/ui/server.js > build/server.log 2>&1 &
 trap 'kill $!' EXIT
 
+# The newest iOS and, on it, the newest model whose whole name matches.
 device=$(xcrun simctl list devices available --json | python3 -c '
 import json, re, sys
-runtimes = {name: found for name, found in json.load(sys.stdin)["devices"].items() if found and ".iOS-" in name}
-print("Simulators:", *runtimes, sep="\n  ", file=sys.stderr)
-# A runtime for a single model carries its name before the version.
-version = lambda name: [int(part) for part in re.findall(r"-(\d+)(?=-|$)", name)]
-newest = max(runtimes, key=version)
-phones = [device for device in runtimes[newest] if device["name"].startswith(sys.argv[1])]
-print(sorted(phones, key=lambda device: ("Pro" in device["name"], "Max" not in device["name"], device["name"]))[-1]["udid"])
-' "${1:-iPhone}")
+found = []
+for runtime, devices in json.load(sys.stdin)["devices"].items():
+    if ".iOS-" not in runtime: continue
+    # Runtimes made for one model carry its name among the numbers of the version.
+    version = [int(part) for part in re.findall(r"-(\d+)(?=-|$)", runtime)]
+    for device in devices:
+        print(runtime.split(".")[-1], device["name"], file=sys.stderr)
+        if re.fullmatch(sys.argv[1], device["name"]):
+            model = [int(part) for part in re.findall(r"\d+", device["name"])]
+            found.append((version, model, device["udid"]))
+print(max(found)[-1])
+' "${1:-iPhone \d+ Pro}")
 xcrun simctl list devices | grep "$device"
 xcrun simctl boot "$device" || true
 

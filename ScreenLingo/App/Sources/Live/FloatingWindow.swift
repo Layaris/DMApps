@@ -29,7 +29,13 @@ final class FloatingWindow: NSObject {
         )
     }
 
-    static var isSupported: Bool { AVPictureInPictureController.isPictureInPictureSupported() }
+    static var isSupported: Bool {
+        #if targetEnvironment(simulator)
+        true // The window cannot open there, but its preview in the app shows the same frames.
+        #else
+        AVPictureInPictureController.isPictureInPictureSupported()
+        #endif
+    }
 
     /// Gets the window ready, so that it opens at once or by itself when the user leaves the app.
     func prepare() throws {
@@ -40,7 +46,7 @@ final class FloatingWindow: NSObject {
         }
         try audio.setActive(true)
         isPaused = false
-        if controller == nil {
+        if controller == nil, AVPictureInPictureController.isPictureInPictureSupported() {
             let controller = AVPictureInPictureController(
                 contentSource: .init(sampleBufferDisplayLayer: anchor.display, playbackDelegate: self)
             )

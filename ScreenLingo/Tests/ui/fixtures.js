@@ -16,6 +16,10 @@ const PICTURES = {
   "menu.png": [900, 1200, `<body style="margin:0;padding:70px;background:#23201d;color:#f4ede0;${font}">
     <h1 style="font-size:50px">焼き物</h1>${row("焼き鳥盛り合わせ", 980)}${row("鮭の塩焼き", 850)}
     <h1 style="font-size:50px;margin-top:80px">ご飯・汁物</h1>${row("親子丼", 920)}${row("味噌汁", 180)}</body>`],
+  "chat.png": [1206, 2622, chat("Yuki", [
+    ["明日の集合場所、変わりました！", 0], ["え、どこになったの？", 1], ["7時に駅の正面入口で会いましょう。", 0],
+    ["雨が降ったら中で待っててね", 0], ["了解！傘を持っていきます", 1],
+  ])],
 };
 const bubble = (x, y, text) => `<div style="position:absolute;left:${x}px;top:${y}px;padding:44px 34px;border:5px solid #000;border-radius:50%;background:#fff;writing-mode:vertical-rl;font-size:44px;line-height:1.35">${text}</div>`;
 const comic = (one, two, shade) => `<body style="margin:0;${font}"><div style="position:relative;height:1400px;background:repeating-linear-gradient(${shade}deg,#fff 0 14px,#dcdcdc 14px 18px)">
@@ -23,6 +27,15 @@ const comic = (one, two, shade) => `<body style="margin:0;${font}"><div style="p
 
 function row(name, price) {
   return `<p style="font-size:40px;display:flex;justify-content:space-between"><span>${name}</span><span>${price}円</span></p>`;
+}
+
+/** The screen of a messaging app, in the size of an iPhone's screen. */
+function chat(name, messages) {
+  const line = ([text, mine]) => `<div style="align-self:${mine ? "flex-end" : "flex-start"};max-width:860px;padding:30px 40px;
+    border-radius:52px;font-size:50px;line-height:1.45;background:${mine ? "#2f6fde;color:#fff" : "#fff;color:#111"}">${text}</div>`;
+  return `<body style="margin:0;background:#e9edf2;${font}"><div style="height:2622px;display:flex;flex-direction:column">
+    <div style="background:#fff;padding:190px 60px 44px;font-size:58px;font-weight:bold;text-align:center">${name}</div>
+    <div style="display:flex;flex-direction:column;gap:34px;padding:70px 44px">${messages.map(line).join("")}</div></div></body>`;
 }
 
 (async () => {

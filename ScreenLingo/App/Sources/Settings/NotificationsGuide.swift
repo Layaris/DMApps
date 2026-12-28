@@ -1,10 +1,15 @@
 import AppIntents
+import ScreenLingoCore
+import ScreenLingoKit
 import SwiftUI
 
 /// Sets up translated notifications: the permission here, the automation in Shortcuts.
 struct NotificationsGuide: View {
     @Environment(\.openURL) private var openURL
+    @Environment(AppModel.self) private var model
     @State private var isAllowed: Bool?
+    @State private var isSending = false
+    @State private var failure: TranslationFailure?
 
     var body: some View {
         List {
@@ -12,7 +17,8 @@ struct NotificationsGuide: View {
                 switch isAllowed {
                 case true?:
                     Label("ScreenLingo may send notifications", systemImage: "checkmark")
-                    Button("Send an example", action: sendExample)
+                    Button("Send an example", action: sendExample).disabled(isSending)
+                    if let failure { FailureRow(failure: failure) }
                 case false?:
                     Button("Allow notifications", action: allow)
                 case nil: ProgressView()
@@ -45,12 +51,23 @@ struct NotificationsGuide: View {
         }
     }
 
+    /// Goes the same way as a real one, so it also proves that the engine works.
     private func sendExample() {
+        isSending = true
+        failure = nil
+        let isJapanese = model.preferences.target.base == "ja"
         Task {
-            try? await Notifications.show(
-                String(localized: "See you at seven at the station, near the main entrance."),
-                of: "7時に駅の正面入口で会いましょう。", heading: "Yuki", app: "LINE"
-            )
+            do {
+                try await Notifications.translate(
+                    isJapanese ? "See you at seven at the station, near the main entrance." : "7時に駅の正面入口で会いましょう。",
+                    heading: isJapanese ? "Emma" : "Yuki", app: "LINE"
+                )
+            } catch let error as TranslationFailure {
+                failure = error
+            } catch {
+                isAllowed = await Notifications.isAllowed
+            }
+            isSending = false
         }
     }
 }

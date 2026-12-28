@@ -7393,34 +7393,6 @@
         }
       }
     },
-    "See you at seven at the station, near the main entrance.": {
-      "localizations": {
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ci vediamo alle sette in stazione, vicino all’ingresso principale."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nos vemos a las siete en la estación, junto a la entrada principal."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "On se retrouve à sept heures à la gare, près de l’entrée principale."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wir treffen uns um sieben am Bahnhof, beim Haupteingang."
-          }
-        }
-      }
-    },
     "Selected text": {
       "localizations": {
         "it": {

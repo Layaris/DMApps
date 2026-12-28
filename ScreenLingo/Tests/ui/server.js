@@ -8,6 +8,11 @@ const WORDS = {
   "設備点検のため、1月12日は終日休館いたします。": "Per la manutenzione degli impianti, il 12 gennaio resteremo chiusi tutto il giorno.",
   "ご予約のお客様には個別にご連絡いたします。": "Contatteremo singolarmente i clienti con una prenotazione.",
   "開館時間": "Orari di apertura",
+  "明日の集合場所、変わりました！": "Il punto di ritrovo di domani è cambiato!",
+  "え、どこになったの？": "Ah, e dove?",
+  "7時に駅の正面入口で会いましょう。": "Vediamoci alle sette all'ingresso principale della stazione.",
+  "雨が降ったら中で待っててね": "Se piove, aspettami dentro",
+  "了解！傘を持っていきます": "D'accordo! Porto l'ombrello",
   "The harbour was silent.": "Il porto era silenzioso.",
 };
 const translate = (text) => WORDS[text.trim()] ?? `Traduzione di: ${text.trim()}`;

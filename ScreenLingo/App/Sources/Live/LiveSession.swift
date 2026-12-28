@@ -124,7 +124,7 @@ final class LiveSession {
 
     // MARK: Events
 
-    private func handle(_ event: ScreenCapture.Event) {
+    private func handle(_ event: CaptureEvent) {
         switch event {
         case .started: if phase == .starting { begin() }
         case .declined: if phase == .starting { stop() }

@@ -68,3 +68,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: pictures, path: ScreenLingo/build/pictures, if-no-files-found: ignore }
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: interface-log, path: ScreenLingo/build/interface.log, if-no-files-found: ignore }

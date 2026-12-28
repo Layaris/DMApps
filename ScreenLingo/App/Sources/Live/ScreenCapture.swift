@@ -1,50 +1,15 @@
+// The simulator has no screen to capture; `SimulatedCapture.swift` stands in there.
+#if !targetEnvironment(simulator)
 import CoreMedia
 import CoreVideo
-import ScreenLingoKit
 import ImageIO
 @preconcurrency import ScreenCaptureKit
-import Synchronization
 import UIKit
-
-/// One picture of the screen, as the system delivered it.
-nonisolated struct ScreenFrame: @unchecked Sendable {
-    // Capture buffers are not written to again while someone holds them.
-    let buffer: CVPixelBuffer
-    let orientation: CGImagePropertyOrientation
-    /// The part of the buffer the screen fills, in pixels from the top left.
-    let content: CGRect
-    let number: Int
-}
-
-/// Holds the latest frame. Older ones are dropped: only what is on screen now matters.
-nonisolated final class FrameMailbox: Sendable {
-    private let state = Mutex<(frame: ScreenFrame?, count: Int)>((nil, 0))
-
-    var latest: ScreenFrame? { state.withLock { $0.frame } }
-
-    func put(_ make: (Int) -> ScreenFrame) {
-        state.withLock {
-            $0.count += 1
-            $0.frame = make($0.count)
-        }
-    }
-
-    func clear() { state.withLock { $0.frame = nil } }
-}
 
 /// Captures the screen of the iPhone after the user agrees in the system's own dialog.
 final class ScreenCapture: NSObject {
-    enum Event {
-        case started
-        /// The user closed the system dialog.
-        case declined
-        /// The user ended the capture from the system.
-        case ended
-        case failed(String)
-    }
-
     let mailbox = FrameMailbox()
-    var onEvent: (Event) -> Void = { _ in }
+    var onEvent: (CaptureEvent) -> Void = { _ in }
     /// Receives what the phone is playing, when audio is wanted.
     var onAudio: (@Sendable (CMSampleBuffer) -> Void)?
 
@@ -209,3 +174,4 @@ private nonisolated final class StreamReceiver: NSObject, SCStreamOutput, SCStre
         return pixels.width * pixels.height > bounds.width * bounds.height * 0.15 ? pixels : bounds
     }
 }
+#endif
