@@ -143,10 +143,6 @@ extension FloatingWindow: AVPictureInPictureSampleBufferPlaybackDelegate {
 }
 
 extension FloatingWindow: AVPictureInPictureControllerDelegate {
-    func pictureInPictureController(_ controller: AVPictureInPictureController, failedToStartPictureInPictureWithError error: any Error) {
-        demo.notice("failed: \(error)")
-    }
-
     func pictureInPictureControllerDidStartPictureInPicture(_ controller: AVPictureInPictureController) {
         isShown = true
         demo.notice("shown")
@@ -157,6 +153,7 @@ extension FloatingWindow: AVPictureInPictureControllerDelegate {
         _ controller: AVPictureInPictureController, failedToStartPictureInPictureWithError error: any Error
     ) {
         let reason = error.localizedDescription
+        demo.notice("failed: \(error)")
         onFailure(String(localized: "iOS did not open the window. Close any other floating video and start again. (\(reason))"))
     }
 
