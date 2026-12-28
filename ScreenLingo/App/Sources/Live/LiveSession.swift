@@ -34,6 +34,9 @@ final class LiveSession {
     @ObservationIgnored private var reading: Task<Void, Never>?
     @ObservationIgnored private var clipboard: Task<Void, Never>?
     @ObservationIgnored private var server: LocalServer?
+    /// The state of the clipboard this session has dealt with, and the lines it held.
+    @ObservationIgnored private var seenCopy = -1
+    @ObservationIgnored private var copied: [String] = []
 
     init(window: FloatingWindow, center: TranslationCenter, preferences: Preferences) {
         self.window = window
@@ -163,6 +166,7 @@ final class LiveSession {
         switch update {
         case .lines(let lines):
             self.lines = lines
+            if preferences.live.scope == .clipboard, preferences.live.replacesCopied { replaceCopied(with: lines) }
             if let server {
                 let feed = lines.map { LocalFeed.Line(id: $0.id, source: $0.source, translation: $0.translation) }
                 Task { await server.show(feed) }
@@ -188,22 +192,38 @@ final class LiveSession {
     }
 
     private func watchClipboard() {
+        seenCopy = -1
         clipboard = Task { [weak self] in
-            var seen = -1
             while !Task.isCancelled {
-                let board = UIPasteboard.general
-                if self?.phase == .running, board.changeCount != seen {
-                    // Asking what kind of content there is does not show the paste alert.
-                    if board.hasStrings, let text = board.string, !text.isEmpty {
-                        seen = board.changeCount
-                        await self?.reader?.show(text)
-                    } else if !board.hasStrings {
-                        seen = board.changeCount
-                    }
-                }
+                await self?.lookAtClipboard()
                 try? await Task.sleep(for: .milliseconds(700))
             }
         }
+    }
+
+    private func lookAtClipboard() async {
+        let board = UIPasteboard.general
+        guard phase == .running, board.changeCount != seenCopy else { return }
+        // Asking what kind of content there is does not show the paste alert.
+        guard board.hasStrings else {
+            seenCopy = board.changeCount
+            return
+        }
+        guard let text = board.string, !text.isEmpty else { return }
+        seenCopy = board.changeCount
+        copied = text.split { $0.isNewline }.map(String.init)
+        await reader?.show(text)
+    }
+
+    /// Once every line has its final translation, unless something else was copied meanwhile.
+    private func replaceCopied(with lines: [WindowContent.Line]) {
+        let board = UIPasteboard.general
+        let texts = lines.filter { !$0.isDraft }.compactMap(\.translation)
+        guard !texts.isEmpty, lines.map(\.source) == copied, texts.count == copied.count, board.changeCount == seenCopy
+        else { return }
+        copied = []
+        board.string = texts.joined(separator: "\n")
+        seenCopy = board.changeCount
     }
 }
 

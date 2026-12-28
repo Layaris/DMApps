@@ -16,14 +16,40 @@
 
   let mode = "original";
 
+  /** What the reader decided for this site: `always` holds a mode, `images` whether pictures are translated. */
+  const site = `site:${location.hostname}`;
+  let known = null;
+  const settings = () => { known ??= ask({ settings: true }).catch((error) => { known = null; throw error; }); return known; };
+  const choices = async () => (await browser.storage.local.get(site))[site] ?? {};
+
   async function setMode(next) {
     if (next === "original") ScreenLingo.stop();
     else if (ScreenLingo.isRunning) ScreenLingo.setMode(next);
     else {
-      const settings = await ask({ settings: true });
-      ScreenLingo.start(bridge, { mode: next, target: settings.target, images: settings.images, captions: true });
+      const [{ target, images }, chosen] = await Promise.all([settings(), choices()]);
+      ScreenLingo.start(bridge, { mode: next, target, images: chosen.images ?? images, captions: true });
     }
     mode = next;
+  }
+
+  /** Remembers a choice for this site and applies it to the page that is open. */
+  async function choose(change) {
+    const chosen = { ...await choices(), ...change };
+    await browser.storage.local.set({ [site]: chosen });
+    if ("images" in change && ScreenLingo.isRunning) {
+      ScreenLingo.stop();
+      await setMode(mode);
+    } else if (chosen.always && mode === "original") await setMode(chosen.always);
+    return state();
+  }
+
+  async function state() {
+    const chosen = await choices();
+    const images = chosen.images ?? (await settings()).images;
+    return {
+      mode, counts: ScreenLingo.counts, hasSelection: ScreenLingo.selection() !== "",
+      site: location.hostname, always: Boolean(chosen.always), images: Boolean(images),
+    };
   }
 
   // --- The translation of a selection, next to it ------------------------------------------------
@@ -71,10 +97,19 @@
     if (card && event.target !== card) { card.remove(); card = null; }
   }, true);
 
+  /** A site that is always translated keeps the mode that was used on it last. */
+  async function change(next) {
+    await setMode(next);
+    if (next !== "original" && (await choices()).always) await choose({ always: next });
+  }
+
+  choices().then((chosen) => { if (chosen.always) return setMode(chosen.always); }).catch(() => {});
+
   browser.runtime.onMessage.addListener((message, _sender, reply) => {
     switch (message.command) {
-      case "state": reply({ mode, counts: ScreenLingo.counts, hasSelection: ScreenLingo.selection() !== "" }); return false;
-      case "mode": setMode(message.mode).then(() => reply({ mode }), (error) => reply({ error: error.message })); return true;
+      case "state": state().then(reply, (error) => reply({ error: error.message })); return true;
+      case "mode": change(message.mode).then(() => reply({ mode }), (error) => reply({ error: error.message })); return true;
+      case "choose": choose(message.change).then(reply, (error) => reply({ error: error.message })); return true;
       case "selection": translateSelection().then((found) => reply({ found })); return true;
       default: return false;
     }

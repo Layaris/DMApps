@@ -29,10 +29,12 @@ struct ListeningView: View {
                             .accessibilityAddTraits(isFaceToFace ? .isSelected : [])
                         }
                     }
-                    ToolbarItem {
-                        Menu("Add", systemImage: "plus") {
-                            Button("Note", systemImage: "note.text") { isWritingNote = true }
-                            Button("Photo", systemImage: "photo") { isPickingPhoto = true }
+                    if voice.keepsTranscript {
+                        ToolbarItem {
+                            Menu("Add", systemImage: "plus") {
+                                Button("Note", systemImage: "note.text") { isWritingNote = true }
+                                Button("Photo", systemImage: "photo") { isPickingPhoto = true }
+                            }
                         }
                     }
                 }

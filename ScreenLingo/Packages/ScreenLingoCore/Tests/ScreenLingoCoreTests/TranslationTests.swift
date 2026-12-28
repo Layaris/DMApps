@@ -89,6 +89,18 @@ private let screen = TranslationRequest(
         #expect(abs(cost - (100 * 0.1 + 500 * 0.01 + 20 * 0.5) / 1e6) < 1e-12)
     }
 
+    @Test func ownServerInAnthropicFormat() async throws {
+        let transport = StubTransport([try claudeAnswer(#"{"l":"ja","r":[{"i":0,"t":"Hi"}]}"#)])
+        let server = try #require(URL(string: "http://192.168.1.10:8080/v1"))
+        let engine = ModelTranslator(model: AnthropicModel(baseURL: server, key: "", model: "local", transport: transport))
+        var request = TranslationRequest(segments: [Segment(id: 0, text: "やあ")], target: .english)
+        request.wishes = "Leave the names of places as they are."
+        #expect(try await engine.translate(request).texts == [0: "Hi"])
+        #expect(await transport.requests[0].url.absoluteString == "http://192.168.1.10:8080/v1/messages")
+        let instructions = try await transport.body()["system"]?[0]?["text"]?.string ?? ""
+        #expect(instructions.contains(request.wishes))
+    }
+
     @Test func instructionsDoNotDependOnTheText() {
         var other = screen
         other.segments = [Segment(id: 1, text: "別")]

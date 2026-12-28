@@ -1,3 +1,4 @@
+import AVFoundation
 import ScreenLingoCore
 import ScreenLingoKit
 import SwiftUI
@@ -10,6 +11,7 @@ struct VoiceView: View {
     @State private var folder: String?
     @State private var isImporting = false
     @State private var problem: String?
+    @State private var microphones: [(id: String, name: String)] = []
 
     private var voice: VoiceSession { model.voice }
 
@@ -87,14 +89,40 @@ struct VoiceView: View {
         return Section {
             Toggle("Tell voices apart", isOn: $model.preferences.voice.separatesSpeakers)
             Toggle("Read translations aloud", isOn: $model.preferences.voice.readsAloud)
-            Toggle("Keep the recording", isOn: $model.preferences.voice.keepsRecording)
+            if model.preferences.voice.readsAloud {
+                Picker("Speed of the voice", selection: $model.preferences.voice.speechRate) {
+                    ForEach([0.8, 1, 1.15, 1.3], id: \.self) { Text(verbatim: "\($0.formatted())×").tag($0) }
+                }
+            }
+            if model.preferences.voice.keepsTranscripts {
+                Toggle("Keep the recording", isOn: $model.preferences.voice.keepsRecording)
+            }
             Toggle("Show the original", isOn: $model.preferences.voice.showsOriginal)
+            // With a single microphone there is nothing to choose.
+            if microphones.count > 1 {
+                Picker("Microphone", selection: $model.preferences.voice.microphone) {
+                    Text("Automatic").tag(String?.none)
+                    ForEach(microphones, id: \.id) { Text($0.name).tag(String?.some($0.id)) }
+                }
+            }
         } header: {
             Text("While listening")
         } footer: {
             Text("Record other people only when they agree to it.")
         }
         .tint(.marker)
+        .onAppear(perform: listMicrophones)
+        .onReceive(
+            NotificationCenter.default.publisher(for: AVAudioSession.routeChangeNotification).receive(on: RunLoop.main)
+        ) { _ in listMicrophones() }
+    }
+
+    private func listMicrophones() {
+        microphones = Microphone.inputs.map { ($0.uid, $0.portName) }
+        // A choice that is no longer there would leave the menu blank.
+        if let chosen = model.preferences.voice.microphone, !microphones.contains(where: { $0.id == chosen }) {
+            microphones.append((chosen, String(localized: "Not connected")))
+        }
     }
 
     @ViewBuilder private var transcripts: some View {
@@ -147,7 +175,7 @@ struct VoiceView: View {
 
     /// Goes from the captions straight to what was written down.
     private func showResult() {
-        if let transcript = voice.transcript, !transcript.lines.isEmpty { path = [transcript.id] }
+        if let id = voice.transcript?.id, model.transcripts.transcript(id) != nil { path = [id] }
     }
 }
 

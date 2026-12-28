@@ -149,7 +149,7 @@ nonisolated struct SharedPage: Transferable, @unchecked Sendable {
 }
 
 /// A picture with its translations painted in place. Every text can be tapped.
-private struct PageView: View {
+struct PageView: View {
     let image: CGImage
     let blocks: [TranslatedBlock]
     let isTranslated: Bool

@@ -25,5 +25,11 @@
   },
   "closed": {
     "message": "This page cannot be translated."
+  },
+  "always": {
+    "message": "Always translate"
+  },
+  "images": {
+    "message": "Translate pictures too"
   }
 }

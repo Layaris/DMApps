@@ -505,6 +505,34 @@
         }
       }
     },
+    "Added to every translation made by Claude, OpenAI, Gemini, or your own server.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si aggiungono a ogni traduzione fatta da Claude, OpenAI, Gemini o dal tuo server."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se añaden a cada traducción hecha por Claude, OpenAI, Gemini o tu propio servidor."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoutées à chaque traduction faite par Claude, OpenAI, Gemini ou votre propre serveur."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie gehören zu jeder Übersetzung von Claude, OpenAI, Gemini oder deinem eigenen Server."
+          }
+        }
+      }
+    },
     "Address": {
       "localizations": {
         "it": {
@@ -585,6 +613,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Alle Ordner"
+          }
+        }
+      }
+    },
+    "All of them": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutte"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toutes"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle"
           }
         }
       }
@@ -785,30 +841,30 @@
         }
       }
     },
-    "Any server that speaks the OpenAI format, such as Ollama.": {
+    "Any server that speaks the OpenAI or the Anthropic format, such as Ollama.": {
       "localizations": {
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qualsiasi server che parla il formato di OpenAI, come Ollama."
+            "value": "Qualsiasi server che usa il formato di OpenAI o di Anthropic, come Ollama."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cualquier servidor que use el formato de OpenAI, como Ollama."
+            "value": "Cualquier servidor que use el formato de OpenAI o de Anthropic, como Ollama."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tout serveur au format d’OpenAI, comme Ollama."
+            "value": "Tout serveur qui utilise le format d’OpenAI ou d’Anthropic, comme Ollama."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jeder Server mit dem OpenAI-Format, etwa Ollama."
+            "value": "Jeder Server, der das Format von OpenAI oder Anthropic spricht, etwa Ollama."
           }
         }
       }
@@ -1117,6 +1173,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Am Limit macht ScreenLingo mit Apple Übersetzen weiter, das kostenlos ist."
+          }
+        }
+      }
+    },
+    "Automatic": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatico"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automático"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatique"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatisch"
           }
         }
       }
@@ -2153,6 +2237,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kopiere einen Text, um ihn hier zu sehen"
+          }
+        }
+      }
+    },
+    "Copy your own answer and it is translated into the other person's language. To copy without being asked each time, allow pasting from other apps in the Settings of the iPhone, under ScreenLingo.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia la tua risposta e viene tradotta nella lingua dell’altra persona. Per non ricevere ogni volta la richiesta, consenti di incollare da altre app nelle Impostazioni dell’iPhone, alla voce ScreenLingo."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia tu respuesta y se traduce al idioma de la otra persona. Para que no se te pregunte cada vez, permite pegar desde otras apps en los Ajustes del iPhone, en ScreenLingo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiez votre réponse et elle est traduite dans la langue de l’autre personne. Pour ne pas être interrogé à chaque fois, autorisez le collage depuis d’autres apps dans les Réglages de l’iPhone, sous ScreenLingo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiere deine eigene Antwort, und sie wird in die Sprache der anderen Person übersetzt. Damit iPhone nicht jedes Mal fragt, erlaube in den Einstellungen unter ScreenLingo das Einsetzen aus anderen Apps."
           }
         }
       }
@@ -3725,6 +3837,34 @@
         }
       }
     },
+    "Keep": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conserva"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conserver"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behalten"
+          }
+        }
+      }
+    },
     "Keep ScreenLingo running. Only devices on the same Wi-Fi that know the address can see the translations.": {
       "localizations": {
         "it": {
@@ -3753,6 +3893,34 @@
         }
       }
     },
+    "Keep screens translated with one press": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conserva le schermate tradotte con un tocco"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar las pantallas traducidas con un toque"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conserver les écrans traduits d’une pression"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf Tastendruck übersetzte Bildschirme behalten"
+          }
+        }
+      }
+    },
     "Keep the recording": {
       "localizations": {
         "it": {
@@ -3777,6 +3945,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aufnahme behalten"
+          }
+        }
+      }
+    },
+    "Keep transcripts": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conserva le trascrizioni"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar las transcripciones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conserver les transcriptions"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transkripte behalten"
+          }
+        }
+      }
+    },
+    "Keep translated images": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conserva le immagini tradotte"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar las imágenes traducidas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conserver les images traduites"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übersetzte Bilder behalten"
           }
         }
       }
@@ -3917,6 +4141,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Layout"
+          }
+        }
+      }
+    },
+    "Leave the names of places as they are. Convert prices into euros.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lascia i nomi dei luoghi come sono. Converti i prezzi in euro."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja los nombres de lugares como están. Convierte los precios a euros."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laisse les noms de lieux tels quels. Convertis les prix en euros."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lass Ortsnamen, wie sie sind. Rechne Preise in Euro um."
           }
         }
       }
@@ -4337,6 +4589,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nachricht"
+          }
+        }
+      }
+    },
+    "Microphone": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Microfono"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Micrófono"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Micro"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofon"
           }
         }
       }
@@ -5013,6 +5293,34 @@
         }
       }
     },
+    "Not connected": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non collegato"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No conectado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non connecté"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht verbunden"
+          }
+        }
+      }
+    },
     "Note": {
       "localizations": {
         "it": {
@@ -5457,6 +5765,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kurzbefehle öffnen"
+          }
+        }
+      }
+    },
+    "Open in Images": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri in Immagini"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir en Imágenes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir dans Images"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Bilder öffnen"
           }
         }
       }
@@ -6945,6 +7281,34 @@
         }
       }
     },
+    "Replace the copied text": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sostituisci il testo copiato"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sustituir el texto copiado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remplacer le texte copié"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopierten Text ersetzen"
+          }
+        }
+      }
+    },
     "Resume": {
       "localizations": {
         "it": {
@@ -7361,6 +7725,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "ScreenLingo öffnet EPUB-, CBZ-, PDF- und Textdateien."
+          }
+        }
+      }
+    },
+    "Screenshot": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screenshot"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Captura"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capture d’écran"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screenshot"
           }
         }
       }
@@ -7841,6 +8233,34 @@
         }
       }
     },
+    "Shows a screenshot over the whole screen, with its texts translated where they stand.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra uno screenshot a schermo intero, con i testi tradotti nel punto in cui si trovano."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muestra una captura a pantalla completa, con los textos traducidos en su lugar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Affiche une capture en plein écran, avec les textes traduits là où ils se trouvent."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigt einen Screenshot bildschirmfüllend, mit den Texten an ihrer Stelle übersetzt."
+          }
+        }
+      }
+    },
     "Shows the notification of another app again, translated. Use it in an automation that runs when the app notifies.": {
       "localizations": {
         "it": {
@@ -8005,6 +8425,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tempo"
+          }
+        }
+      }
+    },
+    "Speed of the voice": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velocità della voce"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velocidad de la voz"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vitesse de la voix"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprechtempo"
           }
         }
       }
@@ -9101,6 +9549,34 @@
         }
       }
     },
+    "The latest %lld": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le ultime %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las últimas %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les %lld dernières"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die letzten %lld"
+          }
+        }
+      }
+    },
     "The other person speaks": {
       "localizations": {
         "it": {
@@ -9213,30 +9689,30 @@
         }
       }
     },
-    "The style applies to language models. Apple Translate, DeepL and Google ignore it.": {
+    "The style and your instructions apply to language models. Apple Translate, DeepL and Google ignore them.": {
       "localizations": {
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lo stile vale per i modelli linguistici. Traduci di Apple, DeepL e Google lo ignorano."
+            "value": "Lo stile e le tue istruzioni valgono per i modelli linguistici. Traduci di Apple, DeepL e Google li ignorano."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El estilo se aplica a los modelos de lenguaje. Traducir de Apple, DeepL y Google lo ignoran."
+            "value": "El estilo y tus instrucciones valen para los modelos de lenguaje. Traducir de Apple, DeepL y Google los ignoran."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le style s’applique aux modèles de langage. Traduire d’Apple, DeepL et Google l’ignorent."
+            "value": "Le style et vos instructions s’appliquent aux modèles de langage. Traduire d’Apple, DeepL et Google les ignorent."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Stil gilt für Sprachmodelle. Apple Übersetzen, DeepL und Google ignorieren ihn."
+            "value": "Stil und Anweisungen gelten für Sprachmodelle. Apple Übersetzen, DeepL und Google ignorieren sie."
           }
         }
       }
@@ -9801,30 +10277,86 @@
         }
       }
     },
-    "Translate %@": {
+    "Translate ${image}": {
       "localizations": {
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Traduci %@"
+            "value": "Traduci ${image}"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Traducir %@"
+            "value": "Traducir ${image}"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Traduire %@"
+            "value": "Traduire ${image}"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ übersetzen"
+            "value": "${image} übersetzen"
+          }
+        }
+      }
+    },
+    "Translate ${image} in place": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traduci ${image} sul posto"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traducir ${image} en su sitio"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traduire ${image} sur place"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${image} an Ort und Stelle übersetzen"
+          }
+        }
+      }
+    },
+    "Translate ${text}": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traduci ${text}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traducir ${text}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traduire ${text}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${text} übersetzen"
           }
         }
       }
@@ -9853,6 +10385,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eine Mitteilung übersetzen"
+          }
+        }
+      }
+    },
+    "Translate a screenshot in place": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traduci uno screenshot sul posto"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traducir una captura en su sitio"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traduire une capture sur place"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screenshot an Ort und Stelle übersetzen"
           }
         }
       }
@@ -10081,30 +10641,30 @@
         }
       }
     },
-    "Translate the notification %@": {
+    "Translate the notification ${message}": {
       "localizations": {
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Traduci la notifica %@"
+            "value": "Traduci la notifica ${message}"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Traducir la notificación %@"
+            "value": "Traducir la notificación ${message}"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Traduire la notification %@"
+            "value": "Traduire la notification ${message}"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mitteilung %@ übersetzen"
+            "value": "Mitteilung ${message} übersetzen"
           }
         }
       }
@@ -11285,6 +11845,34 @@
         }
       }
     },
+    "Without transcripts there are no recordings either. Transcripts in a folder stay, however many there are.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senza trascrizioni non ci sono neanche le registrazioni. Le trascrizioni in una cartella restano, qualunque sia il loro numero."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin transcripciones tampoco hay grabaciones. Las transcripciones que están en una carpeta se quedan, sean cuantas sean."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sans transcriptions, il n’y a pas d’enregistrements non plus. Les transcriptions rangées dans un dossier restent, quel que soit leur nombre."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Transkripte gibt es auch keine Aufnahmen. Transkripte in einem Ordner bleiben, egal wie viele es sind."
+          }
+        }
+      }
+    },
     "Write again": {
       "localizations": {
         "it": {
@@ -11505,6 +12093,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deine Währung"
+          }
+        }
+      }
+    },
+    "Your instructions": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le tue istruzioni"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus instrucciones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos instructions"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Anweisungen"
           }
         }
       }

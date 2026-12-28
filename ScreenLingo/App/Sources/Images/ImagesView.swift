@@ -39,7 +39,7 @@ struct ImagesView: View {
             Task { await open(items) }
         }
         .fullScreenCover(isPresented: $isScanning) {
-            DocumentCamera { pages in open(pages, arePhotos: true) }.ignoresSafeArea()
+            DocumentCamera { pages in open(pages, from: .camera) }.ignoresSafeArea()
         }
         .fileImporter(isPresented: $isPickingFiles, allowedContentTypes: [.image], allowsMultipleSelection: true) { result in
             let data = ((try? result.get()) ?? []).compactMap { url -> Data? in
@@ -47,13 +47,16 @@ struct ImagesView: View {
                 defer { if isScoped { url.stopAccessingSecurityScopedResource() } }
                 return try? Data(contentsOf: url)
             }
-            open(data, arePhotos: false)
+            open(data)
         }
         .onChange(of: model.incoming, initial: true) { _, incoming in
             switch incoming {
             case .images(let data):
                 model.incoming = nil
-                open(data, arePhotos: false)
+                open(data)
+            case .document(let document):
+                model.incoming = nil
+                path = [document]
             case .camera:
                 model.incoming = nil
                 isScanning = VNDocumentCameraViewController.isSupported
@@ -61,7 +64,7 @@ struct ImagesView: View {
             }
         }
         .dropDestination(for: Data.self) { data, _ in
-            open(data, arePhotos: false)
+            open(data)
             return !data.isEmpty
         }
     }
@@ -77,7 +80,7 @@ struct ImagesView: View {
                 Task {
                     var data: [Data] = []
                     for provider in providers { if let image = await provider.imageData() { data.append(image) } }
-                    open(data, arePhotos: false)
+                    open(data)
                 }
             }
             .buttonBorderShape(.capsule)
@@ -114,13 +117,13 @@ struct ImagesView: View {
     private func open(_ items: [PhotosPickerItem]) async {
         var data: [Data] = []
         for item in items { if let image = try? await item.loadTransferable(type: Data.self) { data.append(image) } }
-        open(data, arePhotos: false)
+        open(data)
     }
 
-    private func open(_ data: [Data], arePhotos: Bool) {
+    private func open(_ data: [Data], from origin: ImageDocument.Origin = .library) {
         guard !data.isEmpty else { return }
         path = [ImageDocument(
-            data, arePhotos: arePhotos, preferences: model.preferences, center: model.center, library: model.images
+            data, from: origin, preferences: model.preferences, center: model.center, library: model.images
         )]
     }
 }

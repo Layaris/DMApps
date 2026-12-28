@@ -12,6 +12,8 @@ final class Speaker: NSObject {
     /// The part being read right now.
     private(set) var spokenRange: NSRange?
 
+    /// 1 is the regular speed.
+    @ObservationIgnored var rate: Float = 1
     @ObservationIgnored private let synthesizer = AVSpeechSynthesizer()
     @ObservationIgnored private var completion: (() -> Void)?
     @ObservationIgnored private var waiting: [(text: String, language: Language, completion: () -> Void)] = []
@@ -26,7 +28,7 @@ final class Speaker: NSObject {
     }
 
     /// Reads a text and calls back when it has been read to the end, not when it is stopped.
-    func speak(_ text: String, in language: Language, rate: Float = 1, completion: (() -> Void)? = nil) {
+    func speak(_ text: String, in language: Language, completion: (() -> Void)? = nil) {
         let waiting = waiting
         stop()
         self.waiting = waiting

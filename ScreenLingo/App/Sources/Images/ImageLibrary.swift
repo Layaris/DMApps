@@ -77,6 +77,12 @@ final class ImageLibrary {
         }
     }
 
+    /// Deletes the oldest ones beyond the limit.
+    func keepNewest(_ limit: Int?) {
+        guard let limit else { return }
+        records.dropFirst(limit).forEach(delete)
+    }
+
     func delete(_ record: ImageRecord) {
         records.removeAll { $0.id == record.id }
         store.delete(record.id)

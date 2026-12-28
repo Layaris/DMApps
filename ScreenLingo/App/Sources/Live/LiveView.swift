@@ -87,8 +87,16 @@ struct LiveView: View {
             if model.preferences.live.scope == .fixedArea {
                 Button("Change the area") { isChoosingArea = true }.fontWeight(.medium)
             }
+            if model.preferences.live.scope == .clipboard {
+                @Bindable var model = model
+                Toggle("Replace the copied text", isOn: $model.preferences.live.replacesCopied).tint(.marker)
+            }
         } header: {
             Text("What to translate")
+        } footer: {
+            if model.preferences.live.scope == .clipboard {
+                Text("Copy your own answer and it is translated into the other person's language. To copy without being asked each time, allow pasting from other apps in the Settings of the iPhone, under ScreenLingo.")
+            }
         }
     }
 

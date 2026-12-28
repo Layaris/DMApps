@@ -47,6 +47,12 @@ final class TranscriptLibrary {
         store.delete(id)
     }
 
+    /// Deletes the oldest ones beyond the limit. What was put in a folder was put there to stay.
+    func keepNewest(_ limit: Int?) {
+        guard let limit else { return }
+        transcripts.filter { $0.folder == nil }.dropFirst(limit).map(\.id).forEach(delete)
+    }
+
     func file(_ name: String, of id: UUID) -> URL { store.attachments(id).appending(path: name) }
 
     func add(_ data: Data, as name: String, to id: UUID) {

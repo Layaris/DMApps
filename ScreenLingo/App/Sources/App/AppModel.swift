@@ -17,6 +17,8 @@ final class AppModel {
     var tab = Tab.screen
     /// Something another app or an extension handed over, waiting for its tab to take it.
     var incoming: Incoming?
+    /// The screen of another app translated with one press, over whatever is open here.
+    var screenshot: ImageDocument?
 
     @ObservationIgnored let center: TranslationCenter
     @ObservationIgnored let window: FloatingWindow
@@ -33,6 +35,7 @@ final class AppModel {
 
     enum Incoming: Equatable {
         case images([Data])
+        case document(ImageDocument)
         case camera
         case text(String)
         case page(URL)
@@ -63,6 +66,7 @@ final class AppModel {
         voice = VoiceSession(window: window, center: center, library: transcripts, preferences: preferences)
         images = ImageLibrary()
         books = BookLibrary()
+        Speaker.shared.rate = Float(preferences.voice.speechRate)
         Task { await center.start() }
         responder.onOpen = { [weak self] text in
             self?.tab = .text
@@ -87,9 +91,14 @@ final class AppModel {
         voice.start(mode)
     }
 
+    func translateScreenshot(_ data: Data) {
+        screenshot = ImageDocument([data], from: .screenshot, preferences: preferences, center: center, library: images)
+    }
+
     private func preferencesDidChange(from old: Preferences) {
         TranslationCenter.store(preferences)
         let preferences = preferences
+        Speaker.shared.rate = Float(preferences.voice.speechRate)
         Task {
             if preferences.enginePart != old.enginePart { await center.apply(preferences) }
             live.apply(preferences)
@@ -168,6 +177,7 @@ private extension Preferences {
         var part = self
         part.live = .init()
         part.voice = .init()
+        part.images = .init()
         part.reader = .init()
         part.hasSeenWelcome = false
         return part

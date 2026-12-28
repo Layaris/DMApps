@@ -30,6 +30,8 @@ public struct TranslationRequest: Sendable, Equatable {
     public var glossary: Glossary
     /// Background the reader wrote: who the characters are, what the series is about.
     public var story: String
+    /// How the reader always wants to be translated for, in their own words.
+    public var wishes: String
     /// Pairs translated just before, for names and pronouns that carry over.
     public var recent: [TranslatedPair]
     /// Whether a reader is waiting on every tenth of a second.
@@ -37,7 +39,7 @@ public struct TranslationRequest: Sendable, Equatable {
 
     public init(
         segments: [Segment], source: Language? = nil, target: Language, kind: TextKind = .screen,
-        tone: Tone = .automatic, glossary: Glossary = Glossary(), story: String = "",
+        tone: Tone = .automatic, glossary: Glossary = Glossary(), story: String = "", wishes: String = "",
         recent: [TranslatedPair] = [], isLive: Bool = false
     ) {
         self.segments = segments
@@ -47,6 +49,7 @@ public struct TranslationRequest: Sendable, Equatable {
         self.tone = tone
         self.glossary = glossary
         self.story = story
+        self.wishes = wishes
         self.recent = recent
         self.isLive = isLive
     }

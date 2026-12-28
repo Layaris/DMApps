@@ -32,6 +32,10 @@ actor ScreenReader {
     private var snapshot: (image: CGImage, region: CGRect, surroundings: [Int: Surroundings])?
     private var failure: TranslationFailure?
     private var requests = 0
+    /// In clipboard mode, the language of what was copied last, and whether the text on show is an
+    /// answer to it: the reader's own words then go into that language.
+    private var partner: Language?
+    private var answersIn: Language?
 
     /// A frame ready to be read.
     private struct Screen {
@@ -58,6 +62,7 @@ actor ScreenReader {
         self.preferences = preferences
         let changesTranslation = (old.target, old.source, old.engine) != (preferences.target, preferences.source, preferences.engine)
             || old.tone != preferences.tone || old.activeGlossary != preferences.activeGlossary
+            || old.instructions != preferences.instructions
         if changesTranslation { board.reset() }
         if old.live.scope != preferences.live.scope { tracker.reset() }
         gate.reset()
@@ -157,6 +162,12 @@ actor ScreenReader {
 
     /// Texts copied to the clipboard go the same way as texts read from the screen.
     func show(_ text: String) async {
+        let language = detector.language(of: text)
+        let isOwn = language?.matches(preferences.target) ?? false
+        if !isOwn { partner = language ?? partner }
+        let answersIn = isOwn ? preferences.source ?? partner ?? (preferences.target.base == "en" ? nil : .english) : nil
+        if answersIn != self.answersIn { board.reset() }
+        self.answersIn = answersIn
         let blocks = text.split { $0.isNewline }.enumerated().map { index, line in
             TextBlock(
                 id: index, text: String(line), frame: CGRect(x: 0, y: index * 40, width: 400, height: 30), glyphSize: 30
@@ -185,7 +196,11 @@ actor ScreenReader {
 
     private func translate(_ segments: [Segment]) {
         requests += 1
-        let request = preferences.request(segments, kind: .screen, isLive: true, recent: board.recentPairs())
+        var request = preferences.request(segments, kind: .screen, isLive: true, recent: board.recentPairs())
+        if preferences.live.scope == .clipboard {
+            request.kind = .message
+            if let answersIn { (request.source, request.target) = (preferences.target, answersIn) }
+        }
         Task {
             var problem: TranslationFailure?
             for await event in translator.events(for: request) {

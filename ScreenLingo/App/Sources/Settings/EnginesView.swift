@@ -60,6 +60,10 @@ struct EngineSetup: View {
             @Bindable var model = model
             Section {
                 if engine == .custom {
+                    Picker("Format", selection: $model.preferences.customFormat) {
+                        Text(verbatim: "OpenAI").tag(ServerFormat.openAI)
+                        Text(verbatim: "Anthropic").tag(ServerFormat.anthropic)
+                    }
                     TextField("http://192.168.1.10:11434/v1", text: $model.preferences.customServer)
                         .keyboardType(.URL).accessibilityLabel("Address")
                     TextField("Model", text: $model.preferences.customModel)

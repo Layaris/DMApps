@@ -205,7 +205,7 @@ public actor Translator {
         _ segment: Segment, _ request: TranslationRequest, _ engine: any TranslationEngine
     ) -> TranslationCache.Key {
         let terms = request.glossary.entries(in: segment.text).map { "\($0.source)=\($0.target)" }
-        let variant = [request.kind.rawValue, request.tone.rawValue, request.story] + terms
+        let variant = [request.kind.rawValue, request.tone.rawValue, request.story, request.wishes] + terms
         return TranslationCache.Key(
             text: segment.text, engine: engine.identifier, target: request.target,
             variant: engine.isOnDevice ? terms.joined(separator: "|") : variant.joined(separator: "|")

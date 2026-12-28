@@ -9,6 +9,8 @@ import UIKit
 @Observable
 final class ImageDocument: Identifiable, Hashable {
     enum Phase: Equatable { case preparing, reading, translating, done }
+    /// Where the pictures come from, which decides how they are read and whether they are kept.
+    enum Origin { case camera, library, screenshot }
 
     let id: UUID
     private(set) var record: ImageRecord
@@ -23,11 +25,12 @@ final class ImageDocument: Identifiable, Hashable {
     @ObservationIgnored private let library: ImageLibrary
     @ObservationIgnored private let center: TranslationCenter
     @ObservationIgnored private var preferences: Preferences
+    @ObservationIgnored private let origin: Origin
     @ObservationIgnored private var work: Task<Void, Never>?
 
     /// Starts with new pictures.
     init(
-        _ data: [Data], arePhotos: Bool, preferences: Preferences, center: TranslationCenter, library: ImageLibrary
+        _ data: [Data], from origin: Origin, preferences: Preferences, center: TranslationCenter, library: ImageLibrary
     ) {
         let record = ImageRecord(source: preferences.source, target: preferences.target)
         self.record = record
@@ -35,7 +38,8 @@ final class ImageDocument: Identifiable, Hashable {
         self.preferences = preferences
         self.center = center
         self.library = library
-        work = Task { await prepare(data, arePhotos: arePhotos) }
+        self.origin = origin
+        work = Task { await prepare(data) }
     }
 
     /// Opens pictures translated earlier.
@@ -45,6 +49,7 @@ final class ImageDocument: Identifiable, Hashable {
         self.preferences = preferences
         self.center = center
         self.library = library
+        origin = .library
         work = Task {
             for page in record.pages {
                 if let image = await library.image(page, of: record) { images.append(image) }
@@ -91,7 +96,7 @@ final class ImageDocument: Identifiable, Hashable {
         defer { isSummarizing = false }
         do {
             record.keyPoints = try await center.assistant().keyPoints(of: record.sourceText)
-            library.save(record)
+            keep()
         } catch {
             failure = TranslationFailure(networkError: error)
         }
@@ -105,7 +110,7 @@ final class ImageDocument: Identifiable, Hashable {
             let photos = images.compactMap { PhotoPreparer.jpeg($0) }
             record.menu = try await MenuReader(model: center.textModel())
                 .read(photos: photos, text: record.sourceText, target: record.target)
-            library.save(record)
+            keep()
         } catch {
             failure = TranslationFailure(networkError: error)
         }
@@ -113,16 +118,26 @@ final class ImageDocument: Identifiable, Hashable {
 
     func setOrder(_ order: Order) {
         record.order = order
-        library.save(record)
+        keep()
     }
 
     // MARK: Work
 
-    private func prepare(_ data: [Data], arePhotos: Bool) async {
+    /// Stores the pictures, if the reader wants pictures of this kind to be stored.
+    private func keep(_ images: [CGImage] = []) {
+        let isWanted = origin == .screenshot ? preferences.images.keepsScreenshots : preferences.images.keepsPhotos
+        guard isWanted || library.records.contains(where: { $0.id == id }) else { return }
+        library.save(record, images: images)
+        library.keepNewest(preferences.images.limit)
+    }
+
+    private func prepare(_ data: [Data]) async {
+        let arePhotos = origin == .camera, isScreenshot = origin == .screenshot
         let screenWidth = Int(DeviceScreen.size.width)
         let result = await Task.detached { () -> (images: [CGImage], originals: [Int: CGImage], isScreen: Bool) in
             let preparer = PhotoPreparer()
             var images = data.compactMap(preparer.decode)
+            if isScreenshot { return (images, [:], true) }
             let isScreen = !arePhotos && images.allSatisfy { image in
                 image.width == screenWidth || CGFloat(image.height) / CGFloat(image.width) > 1.9
             }
@@ -169,7 +184,7 @@ final class ImageDocument: Identifiable, Hashable {
         for index in record.pages.indices { await translate(index) }
         guard !Task.isCancelled else { return }
         phase = .done
-        library.save(record, images: images)
+        keep(images)
     }
 
     private func translate(_ index: Int) async {
@@ -177,7 +192,7 @@ final class ImageDocument: Identifiable, Hashable {
             .filter { !ScriptProfile($0.source).hasNoLetters }
             .map { Segment(id: $0.id, text: $0.source) }
         guard !segments.isEmpty else { return }
-        var request = preferences.request(segments, kind: record.style == .manga ? .comic : .article, source: record.source)
+        var request = preferences.request(segments, kind: record.style.textKind, source: record.source)
         request.target = record.target
         for await event in center.translator.events(for: request) {
             guard !Task.isCancelled else { return }
@@ -190,6 +205,17 @@ final class ImageDocument: Identifiable, Hashable {
             case .detected(let language): record.source = record.source ?? language
             case .failure(let failure, _): self.failure = failure
             }
+        }
+    }
+}
+
+private extension LayoutStyle {
+    /// What a picture laid out like this says.
+    var textKind: TextKind {
+        switch self {
+        case .manga, .webtoon: .comic
+        case .interface: .screen
+        case .document: .article
         }
     }
 }
