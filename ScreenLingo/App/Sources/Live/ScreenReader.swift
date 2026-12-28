@@ -143,7 +143,9 @@ actor ScreenReader {
 
     private func read(_ screen: Screen) async {
         let recognizer = TextRecognizer(languages: preferences.source.map { [$0] } ?? [])
-        guard let lines = try? await recognizer.lines(in: screen.buffer, region: screen.region) else {
+        // A captured frame is never written to again.
+        nonisolated(unsafe) let buffer = screen.buffer
+        guard let lines = try? await recognizer.lines(in: buffer, region: screen.region) else {
             gate.reset()
             return
         }

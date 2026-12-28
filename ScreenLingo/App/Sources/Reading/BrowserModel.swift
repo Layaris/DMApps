@@ -188,7 +188,9 @@ final class BrowserModel: NSObject {
     // MARK: Setup
 
     private func observe() {
-        func watch<Value>(_ path: KeyPath<WKWebView, Value>, _ change: @escaping (BrowserModel, WKWebView) -> Void) {
+        func watch<Value>(
+            _ path: KeyPath<WKWebView, Value>, _ change: @escaping @MainActor @Sendable (BrowserModel, WKWebView) -> Void
+        ) {
             observations.append(webView.observe(path, options: [.initial, .new]) { [weak self] view, _ in
                 MainActor.assumeIsolated { if let self { change(self, view) } }
             })

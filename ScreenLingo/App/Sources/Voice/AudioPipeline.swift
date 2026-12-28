@@ -114,15 +114,13 @@ nonisolated final class AudioPipeline: @unchecked Sendable {
         guard let converter = converter?.converter else { return nil }
         let capacity = AVAudioFrameCount(Double(buffer.frameLength) * format.sampleRate / buffer.format.sampleRate) + 64
         guard let output = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: capacity) else { return nil }
-        let source = Mutex<AVAudioPCMBuffer?>(buffer)
+        // The converter asks for its input before this call returns, on this same thread.
+        nonisolated(unsafe) var input: AVAudioPCMBuffer? = buffer
         var error: NSError?
         converter.convert(to: output, error: &error) { _, status in
-            let next = source.withLock { buffer in
-                defer { buffer = nil }
-                return buffer
-            }
-            status.pointee = next == nil ? .noDataNow : .haveData
-            return next
+            defer { input = nil }
+            status.pointee = input == nil ? .noDataNow : .haveData
+            return input
         }
         return error == nil ? output : nil
     }

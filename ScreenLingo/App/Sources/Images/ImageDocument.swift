@@ -29,7 +29,8 @@ final class ImageDocument: Identifiable, Hashable {
     init(
         _ data: [Data], arePhotos: Bool, preferences: Preferences, center: TranslationCenter, library: ImageLibrary
     ) {
-        record = ImageRecord(source: preferences.source, target: preferences.target)
+        let record = ImageRecord(source: preferences.source, target: preferences.target)
+        self.record = record
         id = record.id
         self.preferences = preferences
         self.center = center

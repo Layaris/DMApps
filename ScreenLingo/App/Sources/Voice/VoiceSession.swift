@@ -467,19 +467,21 @@ final class VoiceSession {
     }
 
     private func updateActivity(isImportant: Bool = false) {
-        guard let activity, isImportant || -lastActivityUpdate.timeIntervalSinceNow > 1.2 else { return }
+        guard let current = activity, isImportant || -lastActivityUpdate.timeIntervalSinceNow > 1.2 else { return }
         lastActivityUpdate = .now
         let line = assembler.provisional?.translation == nil ? assembler.lines.last : assembler.provisional
         let state = CaptionsActivity.ContentState(
             text: line?.translation ?? line?.text ?? "", source: line?.translation == nil ? "" : line?.text ?? "",
             isPaused: phase == .paused
         )
+        nonisolated(unsafe) let activity = current
         Task { await activity.update(.init(state: state, staleDate: nil)) }
     }
 
     private func endActivity() {
-        guard let activity else { return }
+        guard let current = activity else { return }
         self.activity = nil
+        nonisolated(unsafe) let activity = current
         Task { await activity.end(nil, dismissalPolicy: .immediate) }
     }
 }

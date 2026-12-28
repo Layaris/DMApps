@@ -22,7 +22,9 @@ final class FloatingWindow: NSObject {
     private var isRestoring = false
 
     init(style: WindowStyle) {
-        painter = WindowPainter(renderer: anchor.display.sampleBufferRenderer, style: style)
+        // Made to be fed from any thread, which its declaration does not say; only the painter uses it.
+        nonisolated(unsafe) let renderer = anchor.display.sampleBufferRenderer
+        painter = WindowPainter(renderer: renderer, style: style)
         super.init()
         NotificationCenter.default.addObserver(
             self, selector: #selector(repaint), name: UIApplication.willEnterForegroundNotification, object: nil

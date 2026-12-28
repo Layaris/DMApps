@@ -53,6 +53,7 @@ struct LanguagesView: View {
         .navigationBarTitleDisplayMode(.inline)
         .task(id: model.preferences.target) { await load() }
         .translationTask(configuration) { session in
+            nonisolated(unsafe) let session = session
             // The system shows its own sheet; cancelling it is not a failure.
             try? await session.prepareTranslation()
             if let language = downloading {

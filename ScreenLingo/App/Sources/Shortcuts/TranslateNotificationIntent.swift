@@ -55,7 +55,7 @@ struct TranslateNotificationIntent: AppIntent {
 }
 
 enum Notifications {
-    private static let originalKey = "original"
+    private nonisolated static let originalKey = "original"
 
     static var isAllowed: Bool {
         get async {
@@ -84,7 +84,7 @@ enum Notifications {
         )
     }
 
-    static func original(in response: UNNotificationResponse) -> String? {
+    nonisolated static func original(in response: UNNotificationResponse) -> String? {
         response.notification.request.content.userInfo[originalKey] as? String
     }
 }
@@ -96,7 +96,7 @@ final class NotificationResponder: NSObject, UNUserNotificationCenterDelegate {
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse
     ) async {
-        guard let original = await Notifications.original(in: response) else { return }
+        guard let original = Notifications.original(in: response) else { return }
         await onOpen(original)
     }
 
