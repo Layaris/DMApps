@@ -109,6 +109,7 @@ final class InterfaceTests: XCTestCase {
         let banner = home.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS %@", "ingresso principale")).firstMatch
         let isThere = banner.waitForExistence(timeout: 20)
+        sleep(1)
         keep("notification")
         XCTAssert(isThere, "No translated notification")
     }

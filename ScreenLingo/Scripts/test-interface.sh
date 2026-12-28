@@ -65,5 +65,7 @@ done
 run dark "$iphone" -only-testing:$tests/testDarkMode
 # The wider layouts, on a smaller set of screens.
 xcrun simctl shutdown "$iphone" || true
+# The first start of an iPad takes longer than a test waits for the app.
+xcrun simctl bootstatus "$ipad" -b > /dev/null || true
 run ipad "$ipad" -only-testing:$tests/testTabs -only-testing:$tests/testImage -only-testing:$tests/testBook
 exit $status
