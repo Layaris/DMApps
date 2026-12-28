@@ -67,9 +67,15 @@ nonisolated struct WindowStyle: Sendable, Equatable {
     }
 }
 
+/// Where finished frames go. The renderer is made to be fed from any thread, which its declaration
+/// does not say; only the painter uses it.
+nonisolated struct FrameOutput: @unchecked Sendable {
+    let renderer: AVSampleBufferVideoRenderer
+}
+
 /// Draws the floating window, which iOS treats as a video: every change is a new frame.
 actor WindowPainter {
-    private nonisolated(unsafe) let renderer: AVSampleBufferVideoRenderer?
+    private let output: FrameOutput?
     private var pool: (size: CGSize, pool: CVPixelBufferPool)?
     private var style: WindowStyle
     private var content = WindowContent(body: .message(""))
@@ -77,8 +83,8 @@ actor WindowPainter {
     private var pageCount = 1
     private var onPreview: (@Sendable (CGImage) -> Void)?
 
-    init(renderer: AVSampleBufferVideoRenderer?, style: WindowStyle) {
-        self.renderer = renderer
+    init(output: FrameOutput?, style: WindowStyle) {
+        self.output = output
         self.style = style
     }
 
@@ -111,7 +117,7 @@ actor WindowPainter {
 
     /// Draws a window without showing it, for the example in the app.
     static func image(of content: WindowContent, style: WindowStyle) async -> CGImage? {
-        let painter = WindowPainter(renderer: nil, style: style)
+        let painter = WindowPainter(output: nil, style: style)
         return await painter.image(of: content)
     }
 
@@ -158,7 +164,7 @@ actor WindowPainter {
     }
 
     private func enqueue(_ buffer: CVPixelBuffer) {
-        guard let renderer, let format = try? CMVideoFormatDescription(imageBuffer: buffer) else { return }
+        guard let renderer = output?.renderer, let format = try? CMVideoFormatDescription(imageBuffer: buffer) else { return }
         let timing = CMSampleTimingInfo(
             duration: .invalid, presentationTimeStamp: CMClockGetTime(CMClockGetHostTimeClock()), decodeTimeStamp: .invalid
         )
