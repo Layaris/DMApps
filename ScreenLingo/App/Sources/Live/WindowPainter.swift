@@ -6,7 +6,7 @@ import UIKit
 
 /// What the floating window shows.
 nonisolated struct WindowContent: Sendable {
-    struct Line: Sendable, Equatable {
+    struct Line: Sendable, Equatable, Identifiable {
         var id: Int
         var source: String
         var translation: String?
@@ -69,7 +69,7 @@ nonisolated struct WindowStyle: Sendable, Equatable {
 
 /// Draws the floating window, which iOS treats as a video: every change is a new frame.
 actor WindowPainter {
-    private nonisolated(unsafe) let renderer: AVSampleBufferVideoRenderer
+    private nonisolated(unsafe) let renderer: AVSampleBufferVideoRenderer?
     private var pool: (size: CGSize, pool: CVPixelBufferPool)?
     private var style: WindowStyle
     private var content = WindowContent(body: .message(""))
@@ -77,7 +77,7 @@ actor WindowPainter {
     private var pageCount = 1
     private var onPreview: (@Sendable (CGImage) -> Void)?
 
-    init(renderer: AVSampleBufferVideoRenderer, style: WindowStyle) {
+    init(renderer: AVSampleBufferVideoRenderer?, style: WindowStyle) {
         self.renderer = renderer
         self.style = style
     }
@@ -111,7 +111,7 @@ actor WindowPainter {
 
     /// Draws a window without showing it, for the example in the app.
     static func image(of content: WindowContent, style: WindowStyle) async -> CGImage? {
-        let painter = WindowPainter(renderer: AVSampleBufferDisplayLayer().sampleBufferRenderer, style: style)
+        let painter = WindowPainter(renderer: nil, style: style)
         return await painter.image(of: content)
     }
 
@@ -158,7 +158,7 @@ actor WindowPainter {
     }
 
     private func enqueue(_ buffer: CVPixelBuffer) {
-        guard let format = try? CMVideoFormatDescription(imageBuffer: buffer) else { return }
+        guard let renderer, let format = try? CMVideoFormatDescription(imageBuffer: buffer) else { return }
         let timing = CMSampleTimingInfo(
             duration: .invalid, presentationTimeStamp: CMClockGetTime(CMClockGetHostTimeClock()), decodeTimeStamp: .invalid
         )

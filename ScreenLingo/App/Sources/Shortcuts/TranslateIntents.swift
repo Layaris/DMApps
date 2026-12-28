@@ -16,7 +16,7 @@ struct TranslateImageIntent: AppIntent {
 
     static var parameterSummary: some ParameterSummary { Summary("Translate \(\.$image)") }
 
-    func perform() async throws -> some IntentResult & ReturnsValue<String> & ShowsSnippetView {
+    @MainActor func perform() async throws -> some IntentResult & ReturnsValue<String> & ShowsSnippetView {
         let preferences = TranslationCenter.storedPreferences()
         let center = TranslationCenter(preferences: preferences)
         await center.start()
@@ -62,7 +62,7 @@ struct TranslateTextIntent: AppIntent {
 
     static var parameterSummary: some ParameterSummary { Summary("Translate \(\.$text)") }
 
-    func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
+    @MainActor func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
         let preferences = TranslationCenter.storedPreferences()
         let center = TranslationCenter(preferences: preferences)
         await center.start()

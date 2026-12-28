@@ -89,7 +89,7 @@ actor ScreenReader {
     private var now: TimeInterval { ProcessInfo.processInfo.systemUptime }
 
     private func prepare(_ frame: ScreenFrame) -> Screen? {
-        let buffer = preparer.upright(frame)
+        guard let buffer = preparer.upright(frame) else { return nil }
         let locator = WindowLocator(aspectRatio: preferences.live.shape.aspectRatio)
         return buffer.withPixels { pixels in
             let window = locator.locate(in: pixels)

@@ -5,16 +5,18 @@ import ScreenLingoCore
 import ScreenLingoKit
 import ImageIO
 
-/// Turns a captured frame the right way up and cuts off the empty borders.
+/// Turns a captured frame the right way up, cuts off the empty borders and converts it to BGRA: iOS
+/// chooses the pixel format of a capture, usually a video one.
 nonisolated final class FramePreparer {
     private let context = CIContext(options: [.workingColorSpace: NSNull(), .cacheIntermediates: false])
     private var pool: (width: Int, height: Int, pool: CVPixelBufferPool)?
 
-    func upright(_ frame: ScreenFrame) -> CVPixelBuffer {
+    func upright(_ frame: ScreenFrame) -> CVPixelBuffer? {
         let height = CVPixelBufferGetHeight(frame.buffer)
         let isWhole = frame.content.width >= CGFloat(CVPixelBufferGetWidth(frame.buffer)) * 0.98
             && frame.content.height >= CGFloat(height) * 0.98
-        if frame.orientation == .up, isWhole { return frame.buffer }
+        let isReadable = CVPixelBufferGetPixelFormatType(frame.buffer) == kCVPixelFormatType_32BGRA
+        if frame.orientation == .up, isWhole, isReadable { return frame.buffer }
 
         // Core Image measures from the bottom.
         let crop = CGRect(
@@ -24,7 +26,7 @@ nonisolated final class FramePreparer {
         var image = CIImage(cvPixelBuffer: frame.buffer).cropped(to: crop).oriented(frame.orientation)
         image = image.transformed(by: CGAffineTransform(translationX: -image.extent.minX, y: -image.extent.minY))
         guard let output = buffer(width: Int(image.extent.width), height: Int(image.extent.height)) else {
-            return frame.buffer
+            return nil
         }
         context.render(image, to: output)
         return output
@@ -63,7 +65,8 @@ extension CVPixelBuffer {
     nonisolated var pixelSize: CGSize { CGSize(width: CVPixelBufferGetWidth(self), height: CVPixelBufferGetHeight(self)) }
 
     nonisolated func withPixels<T>(_ body: (PixelView) -> T) -> T? {
-        guard CVPixelBufferLockBaseAddress(self, .readOnly) == kCVReturnSuccess else { return nil }
+        guard CVPixelBufferGetPixelFormatType(self) == kCVPixelFormatType_32BGRA,
+              CVPixelBufferLockBaseAddress(self, .readOnly) == kCVReturnSuccess else { return nil }
         defer { CVPixelBufferUnlockBaseAddress(self, .readOnly) }
         guard let base = CVPixelBufferGetBaseAddress(self) else { return nil }
         let row = CVPixelBufferGetBytesPerRow(self), height = CVPixelBufferGetHeight(self)

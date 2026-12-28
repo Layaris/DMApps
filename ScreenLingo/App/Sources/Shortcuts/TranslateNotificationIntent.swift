@@ -91,7 +91,7 @@ enum Notifications {
 
 /// Opens the text of a translated notification, with its original, when it is tapped.
 final class NotificationResponder: NSObject, UNUserNotificationCenterDelegate {
-    var onOpen: (String) -> Void = { _ in }
+    var onOpen: @MainActor @Sendable (String) -> Void = { _ in }
 
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse

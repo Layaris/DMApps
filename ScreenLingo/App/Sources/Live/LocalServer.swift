@@ -21,7 +21,7 @@ actor LocalServer {
         let parameters = NWParameters.tcp
         parameters.allowLocalEndpointReuse = true
         // The same port each time, so a page left open finds the server again.
-        let listener = (try? NWListener(using: parameters, on: 8787)) ?? (try NWListener(using: parameters))
+        let listener = try (try? NWListener(using: parameters, on: 8787)) ?? NWListener(using: parameters)
         self.listener = listener
         listener.newConnectionHandler = { [weak self] connection in
             Task { await self?.accept(connection) }

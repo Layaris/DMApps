@@ -110,8 +110,6 @@ final class ScreenCapture: NSObject {
         let scale = min(1, 1290 / screen.width)
         configuration.width = Int(screen.width * scale)
         configuration.height = Int(screen.height * scale)
-        configuration.pixelFormat = kCVPixelFormatType_32BGRA
-        configuration.queueDepth = 5
         configuration.capturesAudio = wantsAudio
         // The voice that reads translations must not come back as something to translate.
         configuration.excludesCurrentProcessAudio = true
