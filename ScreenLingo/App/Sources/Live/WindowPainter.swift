@@ -197,7 +197,6 @@ actor WindowPainter {
         case .lines(let lines, let followsEnd):
             drawLines(lines, followsEnd: followsEnd, in: area)
         case .picture(let image, let blocks):
-            pageCount = 1
             drawPicture(image, blocks, in: area, context)
         }
 
@@ -299,25 +298,41 @@ actor WindowPainter {
         let text = "\(page + 1)/\(count)" as NSString
         let attributes = TextFitter(weight: .medium).attributes(size: 26, color: style.secondary)
         let size = text.size(withAttributes: attributes)
-        text.draw(at: CGPoint(x: area.maxX - size.width, y: area.maxY - size.height + 18), withAttributes: attributes)
+        let place = CGPoint(x: area.maxX - size.width, y: area.maxY - size.height + 18)
+        // Over a picture the number needs a ground to be read on.
+        style.background.setFill()
+        UIBezierPath(
+            roundedRect: CGRect(origin: place, size: size).insetBy(dx: -12, dy: -4), cornerRadius: 12
+        ).fill()
+        text.draw(at: place, withAttributes: attributes)
     }
 
     // MARK: Picture
 
     private func drawPicture(_ image: CGImage, _ blocks: [TranslatedBlock], in area: CGRect, _ context: CGContext) {
         let size = CGSize(width: image.width, height: image.height)
-        let scale = min(area.width / size.width, area.height / size.height)
+        let translated = blocks.filter { $0.translation != nil }
+        let glyphs = translated.map(\.glyphSize).sorted()
+        let pages = PicturePages(picture: size, window: area.size, readableSize: 36 * style.textScale)
+            .pages(showing: translated.map(\.frame), glyphSize: glyphs.isEmpty ? 0 : glyphs[glyphs.count / 2])
+        pageCount = pages.count
+        page = min(page, pages.count - 1)
+
+        let part = pages[page]
+        let scale = min(area.width / part.width, area.height / part.height)
         let target = CGRect(
-            x: area.midX - size.width * scale / 2, y: area.midY - size.height * scale / 2,
-            width: size.width * scale, height: size.height * scale
+            x: area.midX - part.width * scale / 2, y: area.midY - part.height * scale / 2,
+            width: part.width * scale, height: part.height * scale
         )
         context.saveGState()
         context.clip(to: target)
-        UIImage(cgImage: image).draw(in: target)
-        BlockArtist().draw(
-            blocks, scale: scale, origin: CGPoint(x: -target.minX / scale, y: -target.minY / scale),
-            limits: CGRect(origin: .zero, size: size)
-        )
+        context.interpolationQuality = .high
+        context.translateBy(x: target.minX, y: target.minY)
+        UIImage(cgImage: image).draw(in: CGRect(
+            x: -part.minX * scale, y: -part.minY * scale, width: size.width * scale, height: size.height * scale
+        ))
+        BlockArtist().draw(blocks, scale: scale, origin: part.origin)
         context.restoreGState()
+        if pages.count > 1 { drawPageNumber(of: pages.count, in: area) }
     }
 }

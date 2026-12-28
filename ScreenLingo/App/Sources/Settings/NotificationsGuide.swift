@@ -1,4 +1,3 @@
-import AppIntents
 import ScreenLingoCore
 import ScreenLingoKit
 import SwiftUI
@@ -7,21 +6,19 @@ import SwiftUI
 struct NotificationsGuide: View {
     @Environment(\.openURL) private var openURL
     @Environment(AppModel.self) private var model
-    @State private var isAllowed: Bool?
+    @State private var isAllowed = false
     @State private var isSending = false
     @State private var failure: TranslationFailure?
 
     var body: some View {
         List {
             Section {
-                switch isAllowed {
-                case true?:
+                if isAllowed {
                     Label("ScreenLingo may send notifications", systemImage: "checkmark")
                     Button("Send an example", action: sendExample).disabled(isSending)
                     if let failure { FailureRow(failure: failure) }
-                case false?:
+                } else {
                     Button("Allow notifications", action: allow)
-                case nil: ProgressView()
                 }
             } footer: {
                 Text("The translation arrives as a notification of ScreenLingo, next to the original one.")
@@ -31,7 +28,7 @@ struct NotificationsGuide: View {
                 GuideStep(2, "Choose the app, for example WhatsApp, and Run Immediately.")
                 GuideStep(3, "Add the action Translate a notification from ScreenLingo.")
                 GuideStep(4, "In Message put the text of the notification, in Title its title. In App write the name of the app.")
-                ShortcutsLink().shortcutsLinkStyle(.automatic).listRowSeparator(.hidden)
+                OpenShortcutsButton()
             } header: {
                 Text("One automation for each app")
             } footer: {
@@ -47,7 +44,7 @@ struct NotificationsGuide: View {
         Task {
             isAllowed = await Notifications.askPermission()
             // Once refused, only the Settings of the iPhone can change it.
-            if isAllowed == false, let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
+            if !isAllowed, let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
         }
     }
 
@@ -69,6 +66,14 @@ struct NotificationsGuide: View {
             }
             isSending = false
         }
+    }
+}
+
+struct OpenShortcutsButton: View {
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        Button("Open Shortcuts") { if let url = URL(string: "shortcuts://") { openURL(url) } }
     }
 }
 

@@ -29,7 +29,7 @@ actor ScreenReader {
     private var echo = EchoFilter()
     private var screen: Screen?
     /// The picture the window shows, in picture mode, and where on the screen it was taken.
-    private var snapshot: (image: CGImage, region: CGRect, colors: [Int: TextColors])?
+    private var snapshot: (image: CGImage, region: CGRect, surroundings: [Int: Surroundings])?
     private var failure: TranslationFailure?
     private var requests = 0
 
@@ -124,10 +124,6 @@ actor ScreenReader {
             }
         case .wholeScreen, .network, .clipboard: break
         }
-        if preferences.live.content == .picture, preferences.live.textScale > 1 {
-            let zoom = 1 / preferences.live.textScale
-            region = region.insetBy(dx: region.width * (1 - zoom) / 2, dy: region.height * (1 - zoom) / 2)
-        }
         region = region.intersection(bounds).integral
         return region.isNull || region.width < 40 || region.height < 20 ? bounds : region
     }
@@ -221,12 +217,18 @@ actor ScreenReader {
             snapshot = nil
             return
         }
-        let blocks = board.items
-        let colors = screen.buffer.withPixels { pixels in
-            let sampler = ColorSampler(pixels)
-            return Dictionary(uniqueKeysWithValues: blocks.map { ($0.id, sampler.colors(of: $0.source.frame)) })
-        }
-        snapshot = (image, screen.region, colors ?? [:])
+        let blocks = board.items.map { inRegion($0.source, screen.region) }
+        let surroundings = screen.buffer.withPixels { pixels in
+            pixels.cropped(to: screen.region).map { SurroundingsReader($0).surroundings(of: blocks) }
+        } ?? nil
+        snapshot = (image, screen.region, Dictionary(uniqueKeysWithValues: zip(board.items.map(\.id), surroundings ?? [])))
+    }
+
+    /// A block with its place in the picture the window shows.
+    private func inRegion(_ block: TextBlock, _ region: CGRect) -> TextBlock {
+        var block = block
+        block.frame = block.frame.offsetBy(dx: -region.minX, dy: -region.minY)
+        return block
     }
 
     private func paint() async {
@@ -241,12 +243,9 @@ actor ScreenReader {
         let note = failure.map(\.message)
         if let snapshot, preferences.live.content == .picture {
             let blocks = board.items.map { item in
-                var block = TranslatedBlock(
-                    item.source, translation: item.translation,
-                    colors: snapshot.colors[item.id] ?? TextColors(background: .white, ink: .black, isFlat: true)
+                TranslatedBlock(
+                    inRegion(item.source, snapshot.region), translation: item.translation, surroundings: snapshot.surroundings[item.id]
                 )
-                block.frame = block.frame.offsetBy(dx: -snapshot.region.minX, dy: -snapshot.region.minY)
-                return block
             }
             await painter.show(WindowContent(body: .picture(snapshot.image, blocks: blocks), note: note))
         } else if lines.isEmpty {

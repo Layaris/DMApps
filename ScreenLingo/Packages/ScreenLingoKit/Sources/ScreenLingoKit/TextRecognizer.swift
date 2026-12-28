@@ -60,7 +60,10 @@ public struct TextRecognizer: Sendable {
                 ?? box.toImageCoordinates(size, origin: .upperLeft)
             return RecognizedLine(
                 text: candidate.string, frame: frame, confidence: Double(candidate.confidence),
-                direction: observation.textDirection == .topToBottom ? .vertical : .horizontal,
+                direction: RecognizedLine.direction(
+                    of: candidate.string, in: frame,
+                    reported: observation.textDirection == .topToBottom ? .vertical : .horizontal
+                ),
                 continues: observation.shouldWrapToNextLine
             )
         }

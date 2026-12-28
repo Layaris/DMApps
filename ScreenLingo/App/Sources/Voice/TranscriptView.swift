@@ -54,6 +54,7 @@ struct TranscriptView: View {
         .navigationTitle(transcript.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { menu(transcript) }
+        .toolbar(.hidden, for: .tabBar)
         .safeAreaBar(edge: .bottom) { if player.isReady { PlayerBar(player: player) } }
         .task {
             if let audio = transcript.audio { player.load(model.transcripts.file(audio, of: id)) }
@@ -196,7 +197,7 @@ private struct NoteRow: View {
                 .font(.footnote).foregroundStyle(.secondary).monospacedDigit()
             if !note.text.isEmpty { Text(note.text) }
             if let photo = note.photo,
-               let image = UIImage(contentsOfFile: model.transcripts.file(photo, of: transcript.id).path()) {
+               let image = UIImage(contentsOfFile: model.transcripts.file(photo, of: transcript.id).path(percentEncoded: false)) {
                 Image(uiImage: image).resizable().scaledToFit()
                     .frame(maxHeight: 240)
                     .clipShape(.rect(cornerRadius: 10, style: .continuous))

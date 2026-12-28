@@ -25,8 +25,6 @@ struct VoiceView: View {
                             },
                             target: $model.preferences.target, allowsAutomatic: false
                         )
-                        .listRowInsets(.init())
-                        .listRowBackground(Color.clear)
                     } footer: {
                         Text("Speech is transcribed on the iPhone. Choose the language you will hear.")
                     }
@@ -70,7 +68,7 @@ struct VoiceView: View {
             NavigationLink {
                 ConversationSetup()
             } label: {
-                label("Conversation", "Two people, two languages", "person.2")
+                OptionLabel(title: "Conversation", detail: "Two people, two languages", symbol: "person.2")
             }
             start("Recording or video", "From Files, subtitles included", "waveform.badge.plus") { isImporting = true }
         } header: {
@@ -81,18 +79,7 @@ struct VoiceView: View {
     private func start(
         _ title: LocalizedStringKey, _ detail: LocalizedStringKey, _ symbol: String, action: @escaping () -> Void
     ) -> some View {
-        Button(action: action) { label(title, detail, symbol).contentShape(.rect) }.buttonStyle(.plain)
-    }
-
-    private func label(_ title: LocalizedStringKey, _ detail: LocalizedStringKey, _ symbol: String) -> some View {
-        HStack(spacing: 14) {
-            Image(systemName: symbol).frame(width: 28).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                Text(detail).font(.footnote).foregroundStyle(.secondary)
-            }
-            Spacer(minLength: 0)
-        }
+        Button(action: action) { OptionLabel(title: title, detail: detail, symbol: symbol) }.buttonStyle(.plain)
     }
 
     private var options: some View {

@@ -20,7 +20,6 @@ struct TextView: View {
                     LanguageBar(
                         source: $model.preferences.source, target: $model.preferences.target, detected: detected, onSwap: swap
                     )
-                    .listRowInsets(.init())
                     editor
                     if !translation.isEmpty { result }
                     if let failure { FailureRow(failure: failure) }

@@ -14,7 +14,25 @@ const WORDS = {
   "雨が降ったら中で待っててね": "Se piove, aspettami dentro",
   "了解！傘を持っていきます": "D'accordo! Porto l'ombrello",
   "The harbour was silent.": "Il porto era silenzioso.",
+  "Chapter 1": "Capitolo 1",
+  "Mira counted the boats twice, because one of them had not been there the evening before.": "Mira contò le barche due volte, perché una di loro la sera prima non c'era.",
+  "Nobody in Grey Harbour bought a boat in winter.": "Nessuno a Porto Grigio comprava una barca d'inverno.",
+  "もう帰る時間だよ": "È ora di andare a casa",
+  "あと少しだけ待って": "Aspetta ancora un momento",
+  "雨が降ってきたね": "Ha cominciato a piovere",
+  "傘を忘れた": "Ho dimenticato l'ombrello",
+  "Good morning, everyone.": "Buongiorno a tutti.",
+  "The new office opens on the third of March.": "La nuova sede apre il tre marzo.",
+  "Anna will book the room before Friday.": "Anna prenoterà la sala entro venerdì.",
+  "Example Domain": "Dominio di esempio",
+  "焼き物": "Alla griglia",
+  "焼き鳥盛り合わせ": "Spiedini di pollo misti",
+  "鮭の塩焼き": "Salmone alla griglia con sale",
+  "ご飯・汁物": "Riso e zuppe",
+  "親子丼": "Riso con pollo e uovo",
+  "味噌汁": "Zuppa di miso",
 };
+const language = (text) => (/[\u3040-\u30ff\u4e00-\u9fff]/.test(text) ? "ja" : "en");
 const translate = (text) => WORDS[text.trim()] ?? `Traduzione di: ${text.trim()}`;
 
 const MENU = {
@@ -34,7 +52,7 @@ function structured(schema, message) {
   const keys = Object.keys(schema.properties);
   if (keys.includes("r")) {
     const items = JSON.parse(message.slice(message.indexOf("Translate:\n") + 11));
-    return { l: "ja", r: items.map(({ i, t }) => ({ i, t: translate(t) })) };
+    return { l: language(items.map(({ t }) => t).join(" ")), r: items.map(({ i, t }) => ({ i, t: translate(t) })) };
   }
   if (keys.includes("s")) return MENU;
   if (keys.includes("lemma")) {

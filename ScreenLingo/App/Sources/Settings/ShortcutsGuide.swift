@@ -1,4 +1,3 @@
-import AppIntents
 import ScreenLingoKit
 import SafariServices
 import SwiftUI
@@ -12,7 +11,7 @@ struct ShortcutsGuide: View {
             Section {
                 GuideStep(1, "In the Shortcuts app, make a shortcut with Take Screenshot, followed by Translate an image from ScreenLingo.")
                 GuideStep(2, "In Settings, Action Button, choose Shortcut and pick it. For Back Tap, look in Accessibility, Touch.")
-                ShortcutsLink().shortcutsLinkStyle(.automatic).listRowSeparator(.hidden)
+                OpenShortcutsButton()
             } header: {
                 Text("Translate any screen with one press")
             } footer: {

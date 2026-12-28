@@ -92,6 +92,7 @@ struct BrowserView: View {
                 }
                 ToolbarItem { menu(browser) }
             }
+            .toolbar(.hidden, for: .tabBar)
             .onChange(of: browser.url, initial: true) { _, url in if !isTyping { address = url?.absoluteString ?? start.absoluteString } }
             .navigationDestination(item: $reader) { NovelReader(source: $0) }
             .alert("There is no article on this page", isPresented: $hasNoArticle) { Button("OK") {} }

@@ -41,7 +41,7 @@ public struct ColorSampler {
     }
 
     private func ring(around frame: CGRect) -> [RGB] {
-        let margin = max(2, frame.height * 0.08)
+        let margin = max(2, min(frame.width, frame.height) * 0.08)
         let outer = frame.insetBy(dx: -margin, dy: -margin).intersection(image.bounds)
         let left = Int(outer.minX), right = min(image.width - 1, Int(outer.maxX))
         let top = Int(outer.minY), bottom = min(image.height - 1, Int(outer.maxY))

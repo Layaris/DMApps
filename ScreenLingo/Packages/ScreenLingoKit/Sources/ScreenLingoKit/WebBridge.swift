@@ -40,16 +40,12 @@ public actor WebBridge {
         let size = CGSize(width: image.width, height: image.height)
         return blocks.compactMap { block in
             guard let text = block.translation, text != block.source else { return nil }
-            // Lettering needs some air, and vertical text needs width once it lies down.
-            var frame = block.frame.insetBy(dx: -block.glyphSize * 0.25, dy: -block.glyphSize * 0.2)
-            if block.isVertical, frame.width < frame.height * 0.7 {
-                frame = frame.insetBy(dx: (frame.width - frame.height * 0.7) / 2, dy: 0)
-            }
-            frame = frame.intersection(CGRect(origin: .zero, size: size))
+            let frame = BlockArtist().frame(of: block).intersection(CGRect(origin: .zero, size: size))
+            let colors = block.surroundings.colors
             return Bubble(
                 x: frame.minX / size.width, y: frame.minY / size.height,
                 width: frame.width / size.width, height: frame.height / size.height,
-                text: text, background: Self.css(block.colors.background), ink: Self.css(block.colors.ink)
+                text: text, background: Self.css(colors.background), ink: Self.css(colors.ink)
             )
         }
     }

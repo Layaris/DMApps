@@ -1,34 +1,6 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "%@, detected": {
-      "localizations": {
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@, rilevato"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@, detectado"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@, détecté"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@, erkannt"
-          }
-        }
-      }
-    },
     "%lld characters": {
       "localizations": {
         "it": {
@@ -2353,6 +2325,34 @@
         }
       }
     },
+    "Detected": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rilevato"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detectado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Détecté"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erkannt"
+          }
+        }
+      }
+    },
     "Document": {
       "localizations": {
         "it": {
@@ -3534,7 +3534,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nell’app Comandi apri Automazione, tocca il più e scegli Notifica."
+            "value": "Nell’app Comandi Rapidi apri Automazione, tocca il più e scegli Notifica."
           }
         },
         "es": {
@@ -3562,7 +3562,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nell’app Comandi crea un comando con Scatta istantanea schermo seguito da Traduci un’immagine di ScreenLingo."
+            "value": "Nell’app Comandi Rapidi crea un comando con Scatta istantanea schermo seguito da Traduci un’immagine di ScreenLingo."
           }
         },
         "es": {
@@ -5429,6 +5429,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Einstellungen öffnen"
+          }
+        }
+      }
+    },
+    "Open Shortcuts": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri Comandi Rapidi"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir Atajos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir Raccourcis"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurzbefehle öffnen"
           }
         }
       }

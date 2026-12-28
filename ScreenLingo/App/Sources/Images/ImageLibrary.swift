@@ -45,16 +45,21 @@ final class ImageLibrary {
     )
     @ObservationIgnored private let thumbnails = NSCache<NSString, UIImage>()
 
-    init() { reload() }
-
-    func reload() {
+    init() {
         let store = store
         Task {
-            records = await Task.detached { store.all().sorted { $0.date > $1.date } }.value
+            let stored = await Task.detached { store.all() }.value
+            // A picture opened from another app may be here before the others were read.
+            let known = Set(records.map(\.id))
+            records = (records + stored.filter { !known.contains($0.id) }).sorted { $0.date > $1.date }
         }
     }
 
     func save(_ record: ImageRecord, images: [CGImage] = []) {
+        // The list asks for the thumbnail at once, when the file may not be written yet.
+        if let page = record.pages.first, let image = images.first {
+            thumbnails.setObject(Self.reduced(UIImage(cgImage: image)), forKey: page.fileName as NSString)
+        }
         if let index = records.firstIndex(where: { $0.id == record.id }) {
             records[index] = record
         } else {
@@ -89,8 +94,16 @@ final class ImageLibrary {
         let key = page.fileName as NSString
         if let known = thumbnails.object(forKey: key) { return known }
         let file = store.attachments(record.id).appending(path: page.fileName)
-        let image = await UIImage(contentsOfFile: file.path())?.byPreparingThumbnail(ofSize: CGSize(width: 180, height: 240))
+        let image = await Task.detached {
+            UIImage(contentsOfFile: file.path(percentEncoded: false)).map(Self.reduced)
+        }.value
         if let image { thumbnails.setObject(image, forKey: key) }
         return image
+    }
+
+    private nonisolated static func reduced(_ image: UIImage) -> UIImage {
+        let scale = min(1, 180 / min(image.size.width, image.size.height))
+        let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+        return image.preparingThumbnail(of: size) ?? image
     }
 }

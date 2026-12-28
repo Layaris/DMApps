@@ -13,16 +13,11 @@ struct LiveView: View {
         @Bindable var model = model
         NavigationStack {
             List {
+                Section { WindowPreview().listRowInsets(.init()).listRowBackground(Color.clear) }
                 Section {
-                    VStack(spacing: 12) {
-                        WindowPreview()
-                        LanguageBar(
-                            source: $model.preferences.source, target: $model.preferences.target, detected: live.detected
-                        )
-                    }
-                    .listRowInsets(.init())
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
+                    LanguageBar(
+                        source: $model.preferences.source, target: $model.preferences.target, detected: live.detected
+                    )
                 }
                 if let failure = live.failure { Section { FailureRow(failure: failure) } }
                 if let address = live.address { AddressSection(address: address) }
@@ -81,19 +76,10 @@ struct LiveView: View {
             ForEach(Preferences.LiveScope.allCases) { scope in
                 let isSelected = model.preferences.live.scope == scope
                 Button { model.preferences.live.scope = scope } label: {
-                    HStack(spacing: 14) {
-                        Image(systemName: scope.symbol)
-                            .font(.body)
-                            .frame(width: 26)
-                            .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(scope.title)
-                            Text(scope.explanation).font(.footnote).foregroundStyle(.secondary)
-                        }
-                        Spacer(minLength: 8)
+                    HStack(spacing: 8) {
+                        OptionLabel(title: scope.title, detail: scope.explanation, symbol: scope.symbol)
                         if isSelected { Image(systemName: "checkmark").fontWeight(.semibold).accessibilityHidden(true) }
                     }
-                    .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -126,8 +112,7 @@ struct LiveView: View {
                 }
                 SizeSlider(
                     title: model.preferences.live.content == .lines ? "Text size" : "Magnification",
-                    value: $model.preferences.live.textScale,
-                    range: model.preferences.live.content == .lines ? 0.7...2 : 1...3
+                    value: $model.preferences.live.textScale, range: 0.7...2
                 )
                 if model.preferences.live.content == .lines {
                     Toggle("Show the original", isOn: $model.preferences.live.showsOriginal).tint(.marker)

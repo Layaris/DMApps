@@ -31,7 +31,9 @@ final class InterfaceTests: XCTestCase {
     @MainActor private func open(_ fixture: String) { app.open(Self.fixtures.appending(path: fixture)) }
 
     @MainActor private func tab(_ name: String) {
-        let button = app.tabBars.buttons[name].firstMatch
+        // On iPad the tabs stand at the top and are not a tab bar.
+        let bar = app.tabBars.firstMatch
+        let button = (bar.waitForExistence(timeout: 5) ? bar.buttons[name] : app.buttons[name]).firstMatch
         XCTAssert(button.waitForExistence(timeout: 10), "No tab \(name)")
         button.tap()
     }
@@ -121,6 +123,12 @@ final class InterfaceTests: XCTestCase {
         launch()
         open("notice.png")
         expect("Avviso di chiusura", "image", timeout: 60)
+        text(containing: "Contatteremo").tap()
+        expect("Tocca una parola", "line")
+        app.buttons["Chiudi"].firstMatch.tap()
+        app.navigationBars.buttons.firstMatch.tap()
+        sleep(1)
+        keep("images-list")
     }
 
     @MainActor func testMenu() {
@@ -152,13 +160,15 @@ final class InterfaceTests: XCTestCase {
     @MainActor func testComic() {
         launch()
         open("Rain.cbz")
-        expect("Traduzione di:", "comic", timeout: 60)
+        expect("È ora di andare", "comic", timeout: 60)
     }
 
     @MainActor func testTranscript() {
         launch()
         open("Meeting.srt")
-        expect("Traduzione di:", "transcript")
+        expect("Buongiorno a tutti.", "transcript")
+        app.buttons["Riassumi"].firstMatch.tap()
+        expect("riguardava", "transcript-summary")
     }
 
     @MainActor func testPage() {
@@ -188,15 +198,28 @@ final class InterfaceTests: XCTestCase {
         }
     }
 
-    @MainActor func testLargeTypeAndDarkMode() {
+    @MainActor func testLargeType() {
         app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
-        XCUIDevice.shared.appearance = .dark
-        defer { XCUIDevice.shared.appearance = .light }
         launch()
         for (index, name) in ["Schermo", "Immagini", "Voce", "Leggi", "Testo"].enumerated() {
             tab(name)
             sleep(1)
             keep("large-\(index)")
         }
+    }
+
+    /// Runs on its own, after `Scripts/test-interface.sh` has made the simulator dark.
+    @MainActor func testDarkMode() {
+        launch()
+        for (index, name) in ["Schermo", "Immagini", "Voce", "Leggi", "Testo"].enumerated() {
+            tab(name)
+            sleep(1)
+            keep("dark-\(index)")
+        }
+        app.buttons["Impostazioni"].firstMatch.tap()
+        expect("Stile", "dark-settings")
+        app.buttons["Chiudi"].firstMatch.tap()
+        open("notice.png")
+        expect("Avviso di chiusura", "dark-image", timeout: 60)
     }
 }

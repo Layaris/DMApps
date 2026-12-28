@@ -17,23 +17,27 @@ struct LanguageBar: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            side(sourceTitle, .source)
+            side(sourceTitle, note: source == nil && detected != nil ? "Detected" : nil, .source)
                 .accessibilityLabel(Text("From \(sourceTitle)"))
-            Button {
-                onSwap?()
-            } label: {
-                Image(systemName: onSwap == nil ? "arrow.right" : "arrow.left.arrow.right")
+            if let onSwap {
+                Button("Swap languages", systemImage: "arrow.left.arrow.right", action: onSwap)
+                    .labelStyle(.iconOnly)
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.secondary)
                     .frame(width: 44, height: 44)
+                    .contentShape(.rect)
+                    .buttonStyle(.plain)
+                    .disabled((source ?? detected) == nil)
+            } else {
+                Image(systemName: "arrow.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 44)
+                    .accessibilityHidden(true)
             }
-            .disabled(onSwap == nil || (source ?? detected) == nil)
-            .accessibilityLabel("Swap languages")
-            .accessibilityHidden(onSwap == nil)
             side(target.localName, .target)
                 .accessibilityLabel(Text("Into \(target.localName)"))
         }
-        .frame(maxWidth: .infinity)
         .sheet(item: $choosing) { side in
             switch side {
             case .source:
@@ -47,19 +51,23 @@ struct LanguageBar: View {
         }
     }
 
-    private var sourceTitle: String {
-        if let source { return source.localName }
-        return detected.map { String(localized: "\($0.localName), detected") } ?? String(localized: "Any language")
-    }
+    private var sourceTitle: String { (source ?? detected)?.localName ?? String(localized: "Any language") }
 
-    private func side(_ title: String, _ side: Side) -> some View {
+    /// Each side stands at its own margin, with the arrows that mark a choice everywhere in iOS.
+    private func side(_ title: String, note: LocalizedStringKey? = nil, _ side: Side) -> some View {
         Button { choosing = side } label: {
-            Text(title)
-                .font(.subheadline.weight(.semibold))
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .contentShape(.rect)
+            HStack(spacing: 6) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(title).font(.subheadline.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.8)
+                    if let note { Text(note).font(.caption).foregroundStyle(.secondary) }
+                }
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+            }
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: side == .source ? .leading : .trailing)
+            .contentShape(.rect)
         }
         .buttonStyle(.plain)
     }

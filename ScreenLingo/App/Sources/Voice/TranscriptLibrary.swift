@@ -14,7 +14,12 @@ final class TranscriptLibrary {
 
     init() {
         let store = store
-        Task { transcripts = await Task.detached { store.all().sorted { $0.date > $1.date } }.value }
+        Task {
+            let stored = await Task.detached { store.all() }.value
+            // A file opened from another app may have added one before the others were read.
+            let known = Set(transcripts.map(\.id))
+            transcripts = (transcripts + stored.filter { !known.contains($0.id) }).sorted { $0.date > $1.date }
+        }
     }
 
     var folders: [String] { Set(transcripts.compactMap(\.folder)).sorted() }

@@ -163,6 +163,64 @@ import Testing
         #expect(colors.isFlat)
     }
 
+    @Test func translationsSpreadIntoEmptySpace() {
+        var canvas = Canvas(600, 400)
+        let title = CGRect(x: 40, y: 40, width: 120, height: 24), price = CGRect(x: 460, y: 40, width: 60, height: 24)
+        canvas.fill(CGRect(x: 40, y: 80, width: 520, height: 3), .black)
+        let found = canvas.read { image in
+            SurroundingsReader(image).surroundings(of: [title, price].map { TextBlock(text: "献立表", frame: $0, glyphSize: 24) })
+        }
+        // To the middle of the gap, and down to the rule but not over it.
+        #expect(found[0].spaces[1].minX == 40 && (280...310).contains(found[0].spaces[1].maxX))
+        #expect((66...80).contains(found[0].spaces[2].maxY))
+        #expect(!found[0].isCentered)
+        for a in found[0].spaces { for b in found[1].spaces { #expect(!a.intersects(b)) } }
+    }
+
+    @Test func buttonsAndBubblesStayInside() {
+        var canvas = Canvas(400, 400, RGB(230, 230, 230))
+        canvas.fill(CGRect(x: 100, y: 100, width: 200, height: 60), RGB(40, 90, 220))
+        let label = TextBlock(text: "送信", frame: CGRect(x: 176, y: 118, width: 48, height: 24), glyphSize: 24)
+        let button = canvas.read { SurroundingsReader($0).surroundings(of: [label])[0] }
+        #expect(button.isCentered)
+        for space in button.spaces { #expect(CGRect(x: 100, y: 100, width: 200, height: 60).contains(space)) }
+
+        // A round bubble: the lower the band, the wider.
+        canvas = Canvas(400, 400, .black)
+        for y in 60..<340 {
+            let half = 100 * (1 - pow(CGFloat(y - 200) / 140, 2)).squareRoot()
+            canvas.fill(CGRect(x: (200 - half).rounded(), y: CGFloat(y), width: (half * 2).rounded(), height: 1), .white)
+        }
+        let columns = TextBlock(
+            text: "もう帰る時間だよ", frame: CGRect(x: 145, y: 100, width: 110, height: 200), glyphSize: 44, direction: .vertical
+        )
+        let bubble = canvas.read { SurroundingsReader($0).surroundings(of: [columns])[0] }
+        #expect(bubble.spaces.last!.width > bubble.spaces[1].width + 20)
+        #expect(bubble.spaces.allSatisfy { $0.minX > 100 && $0.maxX < 300 })
+    }
+
+    @Test func pictureIsShownInReadablePages() {
+        let screen = CGSize(width: 1200, height: 2600)
+        let texts = (0..<8).map { CGRect(x: 100, y: 200 + $0 * 280, width: 900, height: 60) }
+        let tall = PicturePages(picture: screen, window: CGSize(width: 900, height: 1200), readableSize: 36)
+        let pages = tall.pages(showing: texts, glyphSize: 50)
+        #expect(pages.count == 2)
+        for text in texts { #expect(pages.contains { $0.integral.contains(text) }) }
+        for page in pages { #expect(CGRect(origin: .zero, size: screen).contains(page)) }
+
+        // One bubble is enlarged to the width of the window, and nothing to read shows everything.
+        let one = tall.pages(showing: [CGRect(x: 700, y: 900, width: 300, height: 60)], glyphSize: 20)
+        #expect(one.count == 1 && one[0].width < 600 && one[0].integral.contains(CGRect(x: 700, y: 900, width: 300, height: 60)))
+        #expect(tall.pages(showing: [], glyphSize: 50) == [CGRect(origin: .zero, size: screen)])
+    }
+
+    @Test func columnsAreRecognisedByTheirShape() {
+        let tall = CGRect(x: 0, y: 0, width: 44, height: 200)
+        #expect(RecognizedLine.direction(of: "もう帰る", in: tall, reported: .horizontal) == .vertical)
+        #expect(RecognizedLine.direction(of: "I", in: tall, reported: .horizontal) == .horizontal)
+        #expect(RecognizedLine.direction(of: "もう帰る", in: CGRect(x: 0, y: 0, width: 180, height: 44), reported: .horizontal) == .horizontal)
+    }
+
     @Test func trackerKeepsIdentityAndText() {
         func block(_ text: String, y: CGFloat, confidence: Double = 0.9) -> TextBlock {
             TextBlock(text: text, frame: CGRect(x: 10, y: y, width: 200, height: 20), glyphSize: 20, confidence: confidence)

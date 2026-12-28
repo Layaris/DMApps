@@ -27,6 +27,15 @@ public struct RecognizedLine: Sendable, Equatable {
         self.continues = continues
     }
 
+    /// The direction of a line, from its shape where the recogniser did not notice: a column of
+    /// characters is far taller than it is wide.
+    public static func direction(of text: String, in frame: CGRect, reported: TextDirection) -> TextDirection {
+        guard reported == .horizontal, frame.height > frame.width * 1.6 else { return reported }
+        let profile = ScriptProfile(text)
+        let characters = profile.han + profile.kana
+        return characters >= 2 && characters * 2 > profile.letters ? .vertical : .horizontal
+    }
+
     /// The size of a character: the height of a horizontal line, the width of a vertical one.
     var glyphSize: CGFloat { direction == .horizontal ? frame.height : frame.width }
 }
@@ -55,6 +64,17 @@ public struct TextBlock: Sendable, Equatable, Identifiable {
     }
 
     public var lineCount: Int { lineFrames.count }
+
+    /// Lines sit around a common middle, as in a speech bubble.
+    var isCentered: Bool {
+        guard lineFrames.count > 1, direction == .horizontal else { return false }
+        let tolerance = glyphSize * 0.6
+        func spread(_ edge: (CGRect) -> CGFloat) -> CGFloat {
+            let values = lineFrames.map(edge)
+            return (values.max() ?? 0) - (values.min() ?? 0)
+        }
+        return spread(\.midX) < tolerance && spread(\.minX) > tolerance
+    }
 }
 
 /// How the text on an image is arranged, which decides what is grouped and in which order it is read.

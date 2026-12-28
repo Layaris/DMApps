@@ -30,11 +30,17 @@ public struct TextFitter {
     }
 
     public func height(of text: String, width: CGFloat, size: CGFloat) -> CGFloat {
-        ceil((text as NSString).boundingRect(
+        extent(of: text, width: width, size: size).height
+    }
+
+    /// The room the text takes when its lines may be as long as the width.
+    func extent(of text: String, width: CGFloat, size: CGFloat) -> CGSize {
+        let bounds = (text as NSString).boundingRect(
             with: CGSize(width: width, height: .greatestFiniteMagnitude),
             options: [.usesLineFragmentOrigin, .usesFontLeading], attributes: attributes(size: size, color: .black),
             context: nil
-        ).height)
+        )
+        return CGSize(width: ceil(bounds.width), height: ceil(bounds.height))
     }
 
     /// The largest size between the limits at which the text fits; the smaller limit when none does.
@@ -72,51 +78,74 @@ public struct BlockArtist {
     /// - Parameters:
     ///   - scale: from the pixels the blocks are measured in to the points of the context.
     ///   - origin: the point of the picture at the origin of the context, in the picture's pixels.
-    public func draw(_ blocks: [TranslatedBlock], scale: CGFloat, origin: CGPoint = .zero, limits: CGRect) {
-        for block in blocks {
-            guard let text = block.translation, !text.isEmpty, text != block.source else { continue }
-            let frame = space(for: block, text: text, limits: limits)
-            let target = CGRect(
-                x: (frame.minX - origin.x) * scale, y: (frame.minY - origin.y) * scale,
-                width: frame.width * scale, height: frame.height * scale
+    public func draw(_ blocks: [TranslatedBlock], scale: CGFloat = 1, origin: CGPoint = .zero) {
+        let placed = blocks.compactMap { block -> (TranslatedBlock, String, Setting)? in
+            guard let text = block.translation, !text.isEmpty, text != block.source else { return nil }
+            return (block, text, setting(of: text, for: block, scale: scale, origin: origin))
+        }
+        // First every original goes, so that no translation is covered by its neighbour.
+        for (block, _, setting) in placed {
+            let colors = block.surroundings.colors
+            // On a photograph the words need a ground of their own.
+            let ground = colors.isFlat ? setting.cover : setting.cover.union(setting.frame).insetBy(dx: -setting.size * 0.14, dy: 0)
+            UIColor(colors.background).withAlphaComponent(colors.isFlat ? 1 : 0.9).setFill()
+            UIBezierPath(roundedRect: ground, cornerRadius: setting.size * 0.16).fill()
+        }
+        for (block, text, setting) in placed {
+            (text as NSString).draw(
+                with: setting.frame, options: [.usesLineFragmentOrigin, .usesFontLeading],
+                attributes: setting.fitter.attributes(size: setting.size, color: UIColor(block.surroundings.colors.ink)),
+                context: nil
             )
-            draw(text, in: target, glyphSize: block.glyphSize * scale, block: block)
         }
     }
 
-    private func draw(_ text: String, in target: CGRect, glyphSize: CGFloat, block: TranslatedBlock) {
-        let isCentered = block.isVertical || (block.lineCount > 1 && block.isCentered)
+    private struct Setting {
+        var fitter: TextFitter
+        var size: CGFloat
+        /// Where the words go.
+        var frame: CGRect
+        /// The original, which has to disappear.
+        var cover: CGRect
+    }
+
+    /// Takes the closest place where the translation is about as large as the original, or else
+    /// the one where it is largest.
+    private func setting(of text: String, for block: TranslatedBlock, scale: CGFloat, origin: CGPoint) -> Setting {
+        func placed(_ rect: CGRect) -> CGRect {
+            CGRect(
+                x: (rect.minX - origin.x) * scale, y: (rect.minY - origin.y) * scale,
+                width: rect.width * scale, height: rect.height * scale
+            )
+        }
+        let isCentered = block.isVertical || block.surroundings.isCentered
         let fitter = TextFitter(weight: .medium, alignment: isCentered ? .center : .natural, lineSpacing: 1)
-        let size = fitter.size(for: text, in: target.size, from: max(6, glyphSize * 0.45), to: max(8, glyphSize * 1.05))
-        let height = min(fitter.height(of: text, width: target.width, size: size), target.height * 1.4)
+        let original = placed(block.frame), glyphSize = block.glyphSize * scale
+        let spaces = block.surroundings.spaces.map(placed)
+        var space = spaces.first ?? original, size: CGFloat = 0
+        for candidate in spaces {
+            let largest = fitter.size(for: text, in: candidate.size, from: max(6, glyphSize * 0.35), to: max(8, glyphSize * 1.05))
+            guard largest > size + 0.5 else { continue }
+            (space, size) = (candidate, largest)
+            if size >= glyphSize * 0.92 { break }
+        }
 
-        let paper = UIColor(block.colors.background)
-        let cover = target.insetBy(dx: -glyphSize * 0.14, dy: -glyphSize * 0.1)
-        let shape = UIBezierPath(roundedRect: cover, cornerRadius: glyphSize * 0.16)
-        paper.withAlphaComponent(block.colors.isFlat ? 1 : 0.9).setFill()
-        shape.fill()
-
-        (text as NSString).draw(
-            with: CGRect(
-                x: target.minX, y: target.minY + max(0, (target.height - height) / 2),
-                width: target.width, height: height
-            ),
-            options: [.usesLineFragmentOrigin, .usesFontLeading],
-            attributes: fitter.attributes(size: size, color: UIColor(block.colors.ink)), context: nil
+        let extent = fitter.extent(of: text, width: space.width, size: size)
+        // As close to the original as the space allows.
+        let top = max(space.minY, min(original.midY - extent.height / 2, space.maxY - extent.height))
+        let left = isCentered ? space.minX : max(space.minX, min(original.minX, space.maxX - extent.width))
+        return Setting(
+            fitter: fitter, size: size,
+            frame: CGRect(x: left, y: top, width: space.maxX - left, height: max(extent.height, 1)),
+            cover: spaces.first ?? original
         )
     }
 
-    /// The room for a translation. Vertical text stands in narrow columns where a horizontal
-    /// language would get one syllable a line, so it is given more width.
-    private func space(for block: TranslatedBlock, text: String, limits: CGRect) -> CGRect {
-        var frame = block.frame
-        if block.isVertical, frame.width < frame.height * 0.8 {
-            let width = min(limits.width, max(frame.width, min(frame.height * 0.8, block.glyphSize * 5)))
-            frame = CGRect(x: frame.midX - width / 2, y: frame.minY, width: width, height: frame.height)
-        }
-        if frame.minX < limits.minX { frame.origin.x = limits.minX }
-        if frame.maxX > limits.maxX { frame.origin.x = max(limits.minX, limits.maxX - frame.width) }
-        return frame.intersection(limits)
+    /// The part of a picture a translation takes, with the original it covers.
+    public func frame(of block: TranslatedBlock) -> CGRect {
+        guard let text = block.translation else { return block.frame }
+        let setting = setting(of: text, for: block, scale: 1, origin: .zero)
+        return setting.cover.union(setting.frame)
     }
 
     /// The whole picture with its translations, for sharing.
@@ -127,7 +156,7 @@ public struct BlockArtist {
         format.opaque = true
         return UIGraphicsImageRenderer(size: size, format: format).image { _ in
             UIImage(cgImage: image).draw(in: CGRect(origin: .zero, size: size))
-            draw(blocks, scale: 1, limits: CGRect(origin: .zero, size: size))
+            draw(blocks)
         }
     }
 }

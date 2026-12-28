@@ -2,7 +2,7 @@ import CoreGraphics
 import Foundation
 import ScreenLingoCore
 
-/// A block of text on a picture, with its translation and the colours to draw it in.
+/// A block of text on a picture, with its translation and what is needed to draw it there.
 public struct TranslatedBlock: Sendable, Hashable, Codable, Identifiable {
     public var id: Int
     public var source: String
@@ -10,34 +10,19 @@ public struct TranslatedBlock: Sendable, Hashable, Codable, Identifiable {
     /// In pixels, from the top left.
     public var frame: CGRect
     public var glyphSize: CGFloat
-    public var lineCount: Int
     public var isVertical: Bool
-    /// Lines sit around a common middle, as in a speech bubble.
-    public var isCentered: Bool
-    public var colors: TextColors
+    public var surroundings: Surroundings
 
-    public init(_ block: TextBlock, translation: String? = nil, colors: TextColors) {
+    public init(_ block: TextBlock, translation: String? = nil, surroundings: Surroundings? = nil) {
         id = block.id
         source = block.text
         self.translation = translation
         frame = block.frame
         glyphSize = block.glyphSize
-        lineCount = block.lineCount
         isVertical = block.direction == .vertical
-        isCentered = block.isCentered
-        self.colors = colors
-    }
-}
-
-extension TextBlock {
-    var isCentered: Bool {
-        guard lineFrames.count > 1, direction == .horizontal else { return false }
-        let tolerance = glyphSize * 0.6
-        func spread(_ edge: (CGRect) -> CGFloat) -> CGFloat {
-            let values = lineFrames.map(edge)
-            return (values.max() ?? 0) - (values.min() ?? 0)
-        }
-        return spread(\.midX) < tolerance && spread(\.minX) > tolerance
+        self.surroundings = surroundings ?? Surroundings(
+            colors: TextColors(background: .white, ink: .black, isFlat: true), spaces: [block.frame]
+        )
     }
 }
 
@@ -54,14 +39,8 @@ public struct ImageTranslator: Sendable {
     public func read(_ image: CGImage) async throws -> [TranslatedBlock] {
         let lines = try await recognizer.lines(in: image)
         let blocks = BlockAssembler(style: style).blocks(from: lines)
-        return Self.colored(blocks, in: image)
-    }
-
-    static func colored(_ blocks: [TextBlock], in image: CGImage) -> [TranslatedBlock] {
-        image.withPixels { pixels in
-            let sampler = ColorSampler(pixels)
-            return blocks.map { TranslatedBlock($0, colors: sampler.colors(of: $0.frame)) }
-        } ?? blocks.map { TranslatedBlock($0, colors: TextColors(background: .white, ink: .black, isFlat: true)) }
+        let surroundings = image.withPixels { SurroundingsReader($0).surroundings(of: blocks) }
+        return blocks.enumerated().map { TranslatedBlock($0.element, surroundings: surroundings?[$0.offset]) }
     }
 }
 

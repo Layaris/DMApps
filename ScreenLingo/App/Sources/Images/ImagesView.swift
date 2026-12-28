@@ -21,8 +21,6 @@ struct ImagesView: View {
                 if search.isEmpty {
                     Section {
                         LanguageBar(source: $model.preferences.source, target: $model.preferences.target)
-                            .listRowInsets(.init())
-                            .listRowBackground(Color.clear)
                     }
                     sources
                 }

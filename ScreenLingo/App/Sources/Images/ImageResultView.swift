@@ -35,6 +35,7 @@ struct ImageResultView: View {
             .navigationBarTitleDisplayMode(.inline)
             .navigationTitle(statusTitle)
             .toolbar { tools }
+            .toolbar(.hidden, for: .tabBar)
             .sheet(item: $opened) { block in
                 LineSheet(source: block.source, translation: block.translation, language: document.record.source)
             }

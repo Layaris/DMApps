@@ -66,18 +66,17 @@ struct LanguagesView: View {
 
     private func load() async {
         let target = model.preferences.target
-        var found: [Language: LanguageAvailability.Status] = [:]
-        for language in await AppleTranslator.supportedLanguages() where language != target {
-            let state = await AppleTranslator.status(from: language, to: target)
-            if state != .unsupported { found[language] = state }
-        }
+        status = [:]
+        let supported = await AppleTranslator.supportedLanguages().filter { $0 != target }
         guard !Task.isCancelled else { return }
-        status = found
-        languages = found.keys.sorted {
-            let a = found[$0] == .installed, b = found[$1] == .installed
-            return a != b ? a : $0.localName.localizedStandardCompare($1.localName) == .orderedAscending
-        }
+        languages = supported.sorted { $0.localName.localizedStandardCompare($1.localName) == .orderedAscending }
         isLoaded = true
+        // Asking about each takes a moment, so the answers appear in the list one by one.
+        for language in languages {
+            let state = await AppleTranslator.status(from: language, to: target)
+            guard !Task.isCancelled else { return }
+            if state == .unsupported { languages.removeAll { $0 == language } } else { status[language] = state }
+        }
     }
 
     private func download(_ language: Language) {

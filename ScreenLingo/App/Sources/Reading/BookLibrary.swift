@@ -148,7 +148,7 @@ final class BookLibrary {
         let key = book.id.uuidString as NSString
         if let known = covers.object(forKey: key) { return known }
         let file = store.attachments(book.id).appending(path: "cover.jpg")
-        guard let image = await UIImage(contentsOfFile: file.path())?.byPreparingForDisplay() else { return nil }
+        guard let image = await UIImage(contentsOfFile: file.path(percentEncoded: false))?.byPreparingForDisplay() else { return nil }
         covers.setObject(image, forKey: key)
         return image
     }

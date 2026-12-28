@@ -27,7 +27,7 @@ struct ReadingView: View {
                             path = [.page(BrowserModel.address(address))]
                             address = ""
                         }
-                    LanguageBar(source: $model.preferences.source, target: $model.preferences.target).listRowInsets(.init())
+                    LanguageBar(source: $model.preferences.source, target: $model.preferences.target)
                 } header: {
                     Text("Web")
                 } footer: {
@@ -88,15 +88,10 @@ struct ReadingView: View {
                 .listRowInsets(.init(top: 14, leading: 0, bottom: 14, trailing: 0))
             }
             Button { isImporting = true } label: {
-                HStack(spacing: 14) {
-                    Image(systemName: "plus").frame(width: 28).accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Add a book")
-                        Text("EPUB, CBZ, PDF or text").font(.footnote).foregroundStyle(.secondary)
-                    }
-                    if isAdding { Spacer(); ProgressView() }
+                HStack(spacing: 8) {
+                    OptionLabel(title: "Add a book", detail: "EPUB, CBZ, PDF or text", symbol: "plus")
+                    if isAdding { ProgressView() }
                 }
-                .contentShape(.rect)
             }
             .buttonStyle(.plain)
             .disabled(isAdding)
@@ -156,6 +151,8 @@ private struct CoverView: View {
                     } else {
                         Text(book.title).font(.system(.subheadline, design: .serif, weight: .semibold))
                             .multilineTextAlignment(.center).padding(10)
+                            // The cover keeps its size, so its title does as well.
+                            .dynamicTypeSize(...DynamicTypeSize.large)
                     }
                 }
                 .frame(width: 104, height: 152)
