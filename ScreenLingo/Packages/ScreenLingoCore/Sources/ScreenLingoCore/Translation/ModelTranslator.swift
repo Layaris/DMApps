@@ -71,6 +71,8 @@ public struct ModelTranslator: TranslationEngine {
             kindGuidance(request.kind),
         ]
         if let tone = toneGuidance(request.tone) { lines.append(tone) }
+        let wishes = request.wishes.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !wishes.isEmpty { lines.append("The reader asks for this in every translation:\n\(wishes)") }
         let story = request.story.trimmingCharacters(in: .whitespacesAndNewlines)
         if !story.isEmpty { lines.append("Background from the reader:\n\(story)") }
         return lines.joined(separator: "\n")

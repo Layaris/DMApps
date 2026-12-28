@@ -21,6 +21,12 @@ public enum EngineChoice: String, Codable, Sendable, CaseIterable, Identifiable 
     }
 }
 
+/// The way a server of one's own wants to be asked.
+public enum ServerFormat: String, Codable, Sendable, CaseIterable, Identifiable {
+    case openAI, anthropic
+    public var id: String { rawValue }
+}
+
 public struct NamedGlossary: Codable, Sendable, Hashable, Identifiable {
     public var id: UUID
     public var name: String
@@ -79,6 +85,8 @@ public struct Preferences: Codable, Sendable, Equatable {
         public var showsOriginal = true
         /// The fixed area, as shares of the screen.
         public var area = CGRect(x: 0, y: 0.6, width: 1, height: 0.25)
+        /// Puts the translation of a copied text in its place, ready to paste.
+        public var replacesCopied = false
 
         public init() {}
     }
@@ -87,10 +95,28 @@ public struct Preferences: Codable, Sendable, Equatable {
         public var source = Language.english
         public var partner = Language.english
         public var separatesSpeakers = false
+        /// Without transcripts there is nothing to keep a recording with.
+        public var keepsTranscripts = true
+        /// The newest ones that stay; `nil` for all of them.
+        public var transcriptLimit: Int?
         public var keepsRecording = true
+        /// The system's name for an input; `nil` leaves the choice to iOS.
+        public var microphone: String?
         public var readsAloud = false
+        /// 1 is the regular speed of the voices.
+        public var speechRate = 1.0
         public var showsOriginal = true
         public var textScale = 1.0
+
+        public init() {}
+    }
+
+    public struct Images: Codable, Sendable, Equatable {
+        public var keepsPhotos = true
+        /// Screens translated with one press are mostly read once.
+        public var keepsScreenshots = false
+        /// The newest ones that stay; `nil` for all of them.
+        public var limit: Int?
 
         public init() {}
     }
@@ -134,6 +160,9 @@ public struct Preferences: Codable, Sendable, Equatable {
     public var geminiModel = "gemini-3.1-flash-lite"
     public var customServer = ""
     public var customModel = ""
+    public var customFormat = ServerFormat.openAI
+    /// What the reader always wants from a language model, in their own words.
+    public var instructions = ""
     public var glossaries: [NamedGlossary] = []
     public var activeGlossary: UUID?
     /// In US dollars; `nil` for no limit.
@@ -142,6 +171,7 @@ public struct Preferences: Codable, Sendable, Equatable {
     public var hasSeenWelcome = false
     public var live = Live()
     public var voice = Voice()
+    public var images = Images()
     public var reader = Reader()
 
     public init(target: Language = .english, homeCurrency: String = "EUR") {

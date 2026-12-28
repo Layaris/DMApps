@@ -4,8 +4,25 @@ import ScreenLingoKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Translates a screenshot without leaving the app that is open. Assigned to the Action button or
-/// to Back Tap through a shortcut that takes the screenshot first.
+/// Shows a screenshot over the whole screen, translated in place. The shortcut that takes the
+/// screenshot first is assigned to the Action button, Back Tap or a control.
+struct TranslateScreenshotIntent: AppIntent {
+    static let title: LocalizedStringResource = "Translate a screenshot in place"
+    static let description = IntentDescription("Shows a screenshot over the whole screen, with its texts translated where they stand.")
+    static let supportedModes: IntentModes = .foreground(.immediate)
+
+    @Parameter(title: "Screenshot", supportedContentTypes: [.image])
+    var image: IntentFile
+
+    static var parameterSummary: some ParameterSummary { Summary("Translate \(\.$image) in place") }
+
+    @MainActor func perform() async throws -> some IntentResult {
+        AppModel.make().translateScreenshot(image.data)
+        return .result()
+    }
+}
+
+/// Translates a screenshot without leaving the app that is open.
 struct TranslateImageIntent: AppIntent {
     static let title: LocalizedStringResource = "Translate an image"
     static let description = IntentDescription("Reads the text in a screenshot or a photo and shows it translated.")
@@ -35,7 +52,9 @@ struct TranslateImageIntent: AppIntent {
             pages: [ImageRecord.Page(blocks: blocks)], source: preferences.source, target: preferences.target,
             style: .interface
         )
-        (AppModel.shared?.images ?? ImageLibrary()).save(record, images: [picture])
+        if preferences.images.keepsScreenshots {
+            (AppModel.shared?.images ?? ImageLibrary()).save(record, images: [picture])
+        }
         await center.cache.save()
         return .result(value: record.translatedText) { SnippetView(blocks: blocks, target: preferences.target) }
     }

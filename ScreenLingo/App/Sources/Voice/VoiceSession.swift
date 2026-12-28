@@ -73,6 +73,9 @@ final class VoiceSession {
     var time: TimeInterval { pipeline?.time ?? 0 }
     var level: Float { pipeline?.level ?? 0 }
 
+    /// A file is opened to be read later; everything else is kept only when it is wanted.
+    var keepsTranscript: Bool { preferences.voice.keepsTranscripts || mode.isFile }
+
     /// The two languages of a conversation: the reader's, then the other person's.
     var sides: [Language] { [preferences.target, preferences.voice.partner] }
 
@@ -159,7 +162,7 @@ final class VoiceSession {
             guard let format, let id = transcript?.id else { throw SpeechListener.ListeningError.unavailable }
             phase = .starting
 
-            let recording = preferences.voice.keepsRecording ? library.file("audio.m4a", of: id) : nil
+            let recording = keepsTranscript && preferences.voice.keepsRecording ? library.file("audio.m4a", of: id) : nil
             if recording != nil { transcript?.audio = "audio.m4a" }
             let pipeline = try AudioPipeline(format: format, listeners: listeners, recording: recording)
             self.pipeline = pipeline
@@ -170,7 +173,10 @@ final class VoiceSession {
             case .captions, .conversation:
                 let microphone = Microphone()
                 self.microphone = microphone
-                try microphone.start(into: pipeline, cancelsEcho: mode == .conversation && preferences.voice.readsAloud)
+                try microphone.start(
+                    into: pipeline, input: preferences.voice.microphone,
+                    cancelsEcho: mode == .conversation && preferences.voice.readsAloud
+                )
                 didStart()
             case .phone: try captureAudio(into: pipeline)
             case .file(let url):
@@ -257,6 +263,7 @@ final class VoiceSession {
         for task in translations { await task.value }
         await pipeline?.finish()
         save()
+        library.keepNewest(preferences.voice.transcriptLimit)
         end()
     }
 
@@ -425,7 +432,7 @@ final class VoiceSession {
     }
 
     private func save() {
-        guard let transcript, !transcript.lines.isEmpty || !transcript.notes.isEmpty else { return }
+        guard keepsTranscript, let transcript, !transcript.lines.isEmpty || !transcript.notes.isEmpty else { return }
         library.save(transcript)
     }
 

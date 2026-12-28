@@ -14,12 +14,17 @@ let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
 
-async function open(html) {
+async function open(html, stored = {}) {
   const page = await browser.newPage({ viewport: { width: 400, height: 800 } });
   await page.setContent(html);
-  await page.evaluate(() => {
+  await page.evaluate((stored) => {
     globalThis.asked = [];
+    globalThis.stored = stored;
     globalThis.browser = {
+      storage: { local: {
+        get: async (key) => (key in stored ? { [key]: stored[key] } : {}),
+        set: async (values) => { Object.assign(stored, values); },
+      } },
       runtime: {
         onMessage: { addListener: (listener) => { globalThis.listener = listener; } },
         sendMessage: async (message) => {
@@ -33,7 +38,7 @@ async function open(html) {
     globalThis.tell = (message) => new Promise((resolve) => {
       if (!listener(message, {}, resolve)) setTimeout(resolve, 50);
     });
-  });
+  }, stored);
   await page.addScriptTag({ content: PAGE });
   await page.addScriptTag({ content: read("content.js") });
   return page;
@@ -51,6 +56,28 @@ test("a page stays as it is until asked, and goes back", async () => {
   await page.waitForTimeout(100);
   assert.equal(await page.locator("body").innerText(), "The train leaves at noon from platform four.");
   await page.close();
+});
+
+test("a site can always be translated, in the mode used last", async () => {
+  const text = "<p id=a>The train leaves at noon from platform four.</p>";
+  const page = await open(text);
+  const chosen = await page.evaluate(() => tell({ command: "choose", change: { always: "both" } }));
+  assert.deepEqual([chosen.mode, chosen.always, chosen.images], ["both", true, false]);
+  await page.evaluate(() => tell({ command: "mode", mode: "only" }));
+  const stored = await page.evaluate(() => stored);
+  assert.equal(Object.values(stored)[0].always, "only");
+  await page.close();
+
+  const later = await open(text, stored);
+  await later.waitForTimeout(400);
+  assert.match(await later.locator("body").innerText(), /THE TRAIN LEAVES/);
+  // Looking at the original once does not change what was decided for the site.
+  await later.evaluate(() => tell({ command: "mode", mode: "original" }));
+  assert.equal((await later.evaluate(() => tell({ command: "state" }))).always, true);
+  const undone = await later.evaluate(() => tell({ command: "choose", change: { always: null } }));
+  assert.deepEqual([undone.mode, undone.always], ["original", false]);
+  assert.equal((await later.evaluate(() => tell({ command: "choose", change: { images: true } }))).images, true);
+  await later.close();
 });
 
 test("a selection is translated next to it, and a problem is shown", async () => {

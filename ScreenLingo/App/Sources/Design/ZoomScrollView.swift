@@ -3,6 +3,8 @@ import SwiftUI
 /// Scrolls down through its content and lets it be pinched closer, as in Photos.
 struct ZoomScrollView<Content: View>: UIViewRepresentable {
     var largestZoom: CGFloat = 5
+    /// Covers the whole screen, under the status bar and the home indicator too.
+    var isEdgeToEdge = false
     @ViewBuilder let content: Content
 
     func makeUIView(context: Context) -> ScrollView {
@@ -10,7 +12,7 @@ struct ZoomScrollView<Content: View>: UIViewRepresentable {
         view.delegate = context.coordinator
         view.maximumZoomScale = largestZoom
         view.showsHorizontalScrollIndicator = false
-        view.contentInsetAdjustmentBehavior = .always
+        view.contentInsetAdjustmentBehavior = isEdgeToEdge ? .never : .always
         let host = context.coordinator.host
         host.view.backgroundColor = .clear
         host.safeAreaRegions = []

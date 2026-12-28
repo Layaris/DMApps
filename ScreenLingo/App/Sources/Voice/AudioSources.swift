@@ -8,9 +8,11 @@ final class Microphone {
     private var pipeline: AudioPipeline?
     private var cancelsEcho = false
 
-    /// - Parameter cancelsEcho: takes the iPhone's own voice out of what it hears, for conversations
-    ///   read aloud through the loudspeaker.
-    func start(into pipeline: AudioPipeline, cancelsEcho: Bool) throws {
+    /// - Parameters:
+    ///   - input: the microphone to use, if it is connected.
+    ///   - cancelsEcho: takes the iPhone's own voice out of what it hears, for conversations read
+    ///     aloud through the loudspeaker.
+    func start(into pipeline: AudioPipeline, input: String?, cancelsEcho: Bool) throws {
         self.pipeline = pipeline
         self.cancelsEcho = cancelsEcho
         let audio = AVAudioSession.sharedInstance()
@@ -19,6 +21,7 @@ final class Microphone {
             options: [.mixWithOthers, .defaultToSpeaker, .allowBluetoothHFP, .allowBluetoothA2DP]
         )
         try audio.setActive(true)
+        if let port = audio.availableInputs?.first(where: { $0.uid == input }) { try? audio.setPreferredInput(port) }
         try run()
         // Plugging in headphones stops the engine and may change the format.
         observer = NotificationCenter.default.addObserver(
@@ -26,6 +29,15 @@ final class Microphone {
         ) { [weak self] _ in
             MainActor.assumeIsolated { try? self?.run() }
         }
+    }
+
+    /// The microphones connected now. iOS lists them only to an app that is set up to record.
+    static var inputs: [AVAudioSessionPortDescription] {
+        let audio = AVAudioSession.sharedInstance()
+        if audio.category != .playAndRecord {
+            try? audio.setCategory(.playAndRecord, options: [.mixWithOthers, .defaultToSpeaker, .allowBluetoothHFP])
+        }
+        return audio.availableInputs ?? []
     }
 
     func pause() { engine.pause() }

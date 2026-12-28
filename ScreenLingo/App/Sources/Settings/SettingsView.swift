@@ -20,12 +20,13 @@ struct SettingsView: View {
                     Picker("Style", selection: $model.preferences.tone) {
                         ForEach(Tone.allCases, id: \.self) { Text($0.name).tag($0) }
                     }
+                    NavigationLink("Your instructions") { InstructionsView() }
                     NavigationLink("Names and stories") { GlossariesView() }
                     NavigationLink("Languages on this iPhone", value: SettingsPlace.languages)
                 } header: {
                     Text("Translation")
                 } footer: {
-                    Text("The style applies to language models. Apple Translate, DeepL and Google ignore it.")
+                    Text("The style and your instructions apply to language models. Apple Translate, DeepL and Google ignore them.")
                 }
                 Section {
                     NavigationLink("Spending", value: SettingsPlace.usage)
@@ -82,7 +83,7 @@ extension EngineChoice {
         case .gemini: String(localized: "Follows context, names and style. Needs an API key.")
         case .deepL: String(localized: "Dependable for documents. Needs an API key.")
         case .google: String(localized: "The widest choice of languages. Needs an API key.")
-        case .custom: String(localized: "Any server that speaks the OpenAI format, such as Ollama.")
+        case .custom: String(localized: "Any server that speaks the OpenAI or the Anthropic format, such as Ollama.")
         }
     }
 
@@ -129,6 +130,39 @@ private struct CurrencyPicker: View {
     }
 }
 
+/// What the reader always wants from a language model.
+private struct InstructionsView: View {
+    @Environment(AppModel.self) private var model
+    @State private var text = ""
+
+    var body: some View {
+        Form {
+            Section {
+                TextField("Leave the names of places as they are. Convert prices into euros.", text: $text, axis: .vertical)
+                    .lineLimit(5...16)
+            } footer: {
+                Text("Added to every translation made by Claude, OpenAI, Gemini, or your own server.")
+            }
+        }
+        .navigationTitle("Your instructions")
+        .onAppear { text = model.preferences.instructions }
+        // Saved on the way out: every change starts translations over.
+        .onDisappear { model.preferences.instructions = text.trimmingCharacters(in: .whitespacesAndNewlines) }
+    }
+}
+
+private struct LimitPicker: View {
+    let title: LocalizedStringKey
+    @Binding var limit: Int?
+
+    var body: some View {
+        Picker(title, selection: $limit) {
+            ForEach([30, 100, 200, 500], id: \.self) { Text("The latest \($0)").tag(Int?.some($0)) }
+            Text("All of them").tag(Int?.none)
+        }
+    }
+}
+
 private struct StorageView: View {
     @Environment(AppModel.self) private var model
     @State private var count: Int?
@@ -137,7 +171,25 @@ private struct StorageView: View {
     private enum Wipe: Identifiable { case images, transcripts, pages; var id: Self { self } }
 
     var body: some View {
+        @Bindable var model = model
         Form {
+            Section("Images") {
+                Toggle("Keep translated images", isOn: $model.preferences.images.keepsPhotos)
+                Toggle("Keep screens translated with one press", isOn: $model.preferences.images.keepsScreenshots)
+                LimitPicker(title: "Keep", limit: $model.preferences.images.limit)
+                Button("Delete all images", role: .destructive) { asks = .images }
+                    .disabled(model.images.records.isEmpty)
+            }
+            Section {
+                Toggle("Keep transcripts", isOn: $model.preferences.voice.keepsTranscripts)
+                LimitPicker(title: "Keep", limit: $model.preferences.voice.transcriptLimit)
+                Button("Delete all transcripts", role: .destructive) { asks = .transcripts }
+                    .disabled(model.transcripts.transcripts.isEmpty)
+            } header: {
+                Text("Transcripts")
+            } footer: {
+                Text("Without transcripts there are no recordings either. Transcripts in a folder stay, however many there are.")
+            }
             Section {
                 LabeledContent("Translations kept") { if let count { Text(count, format: .number) } else { ProgressView() } }
                 Button("Forget them") {
@@ -152,16 +204,13 @@ private struct StorageView: View {
                 Text("A text that comes back is not translated, or paid for, twice.")
             }
             Section {
-                Button("Delete all images", role: .destructive) { asks = .images }
-                    .disabled(model.images.records.isEmpty)
-                Button("Delete all transcripts", role: .destructive) { asks = .transcripts }
-                    .disabled(model.transcripts.transcripts.isEmpty)
                 Button("Delete all web pages", role: .destructive) { asks = .pages }
                     .disabled(PageLibrary.shared.pages.isEmpty)
             } footer: {
                 Text("Everything stays on this iPhone. Only what you translate goes to the engine you choose: the text, and the photo of a menu.")
             }
         }
+        .tint(.marker)
         .navigationTitle("Storage")
         .task { count = await model.center.cache.count }
         .confirmationDialog(

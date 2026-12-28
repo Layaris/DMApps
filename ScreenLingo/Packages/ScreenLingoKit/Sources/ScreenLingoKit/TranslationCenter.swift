@@ -77,6 +77,9 @@ public actor TranslationCenter {
             return ChatCompletionsModel(service: .gemini, key: key, model: preferences.geminiModel, meter: meter)
         case .custom:
             guard let url = URL(string: preferences.customServer), url.scheme != nil else { return nil }
+            if preferences.customFormat == .anthropic {
+                return AnthropicModel(baseURL: url, key: key, model: preferences.customModel, meter: meter)
+            }
             return ChatCompletionsModel(
                 service: .init(baseURL: url, needsKey: false), key: key, model: preferences.customModel, meter: meter
             )
@@ -115,7 +118,8 @@ extension Preferences {
     ) -> TranslationRequest {
         TranslationRequest(
             segments: segments, source: source ?? self.source, target: target, kind: kind, tone: tone,
-            glossary: glossary?.glossary ?? Glossary(), story: glossary?.story ?? "", recent: recent, isLive: isLive
+            glossary: glossary?.glossary ?? Glossary(), story: glossary?.story ?? "",
+            wishes: instructions, recent: recent, isLive: isLive
         )
     }
 }

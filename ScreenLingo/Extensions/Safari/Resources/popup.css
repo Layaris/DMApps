@@ -3,6 +3,8 @@
 body { margin: 0; color: var(--text); font: 17px/1.35 -apple-system, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
 main { min-width: 260px; padding: 20px; }
 fieldset { margin: 0; padding: 0; border: 0; }
+fieldset + fieldset { margin-top: 20px; }
+[hidden] { display: none; }
 legend { padding: 0 0 8px; font-size: 15px; font-weight: 600; color: var(--soft); }
 label { display: flex; align-items: center; min-height: 48px; border-bottom: .5px solid var(--line); }
 label:last-child { border-bottom: 0; }

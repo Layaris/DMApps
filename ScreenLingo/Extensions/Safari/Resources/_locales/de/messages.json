@@ -25,5 +25,11 @@
   },
   "closed": {
     "message": "Diese Seite lässt sich nicht übersetzen."
+  },
+  "always": {
+    "message": "Immer übersetzen"
+  },
+  "images": {
+    "message": "Auch Bilder übersetzen"
   }
 }

@@ -1,16 +1,20 @@
 import Foundation
 
-/// Claude through the Messages API.
+/// Claude through the Messages API, or a server that speaks the same format.
 public struct AnthropicModel: TextModel {
+    public static let address = URL(string: "https://api.anthropic.com/v1")!
+
+    private let baseURL: URL
     private let key: String
     private let model: String
     private let transport: any HTTPTransport
     private let meter: UsageMeter?
 
     public init(
-        key: String, model: String = "claude-haiku-5-5",
+        baseURL: URL = AnthropicModel.address, key: String, model: String = "claude-haiku-5-5",
         transport: any HTTPTransport = RetryingTransport(URLSessionTransport()), meter: UsageMeter? = nil
     ) {
+        self.baseURL = baseURL
         self.key = key
         self.model = model
         self.transport = transport
@@ -68,7 +72,7 @@ public struct AnthropicModel: TextModel {
     }
 
     private func checkReadiness() async throws {
-        guard !key.isEmpty else { throw TranslationFailure.missingKey }
+        guard !key.isEmpty || baseURL != Self.address else { throw TranslationFailure.missingKey }
         try await meter?.checkBudget()
     }
 
@@ -98,7 +102,7 @@ public struct AnthropicModel: TextModel {
         if !prompt.allowsThinking, model.contains("haiku") { body["thinking"] = ["type": "disabled"] }
         if isStreaming { body["stream"] = true }
         return try .json(
-            URL(string: "https://api.anthropic.com/v1/messages")!,
+            baseURL.appending(path: "messages"),
             headers: ["x-api-key": key, "anthropic-version": "2026-10-21"],
             body: .object(body), timeout: prompt.schema != nil && !prompt.allowsThinking ? 30 : 120
         )
