@@ -5,7 +5,7 @@ jobs:
   probe:
     runs-on: xcode-27
     timeout-minutes: 110
-    strategy: { fail-fast: false, matrix: { part: [live], copy: [a, b] } }
+    strategy: { fail-fast: false, matrix: { include: [{ part: live, copy: a }, { part: live, copy: b }, { part: phone, copy: a }] } }
     steps:
       - uses: actions/checkout@v5
       - name: App

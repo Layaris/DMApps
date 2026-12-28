@@ -9,7 +9,7 @@ final class DemoTests: XCTestCase {
     @MainActor private lazy var app = {
         let app = XCUIApplication()
         let preferences = #"{"hasSeenWelcome": true, "engine": "custom", "customServer": "http://localhost:8099/v1", "customModel": "test", "target": "it", "showsDraft": false, "live": LIVE}"#.replacingOccurrences(of: "LIVE", with: live)
-        app.launchArguments = ["-preferences", "<\(Data(preferences.utf8).map { String(format: "%02x", $0) }.joined())>"]
+        app.launchArguments = ["-AppleLanguages", "(it)", "-AppleLocale", "it_IT", "-preferences", "<\(Data(preferences.utf8).map { String(format: "%02x", $0) }.joined())>"]
         app.launchEnvironment["SIMULATED_SCREEN"] = screen.path(percentEncoded: false)
         return app
     }()
@@ -67,7 +67,8 @@ final class DemoTests: XCTestCase {
         sleep(2)
         print("DEMO start \(Date().timeIntervalSince1970)")
         app.launch()
-        sleep(3)
+        XCTAssert(app.buttons["Avvia la traduzione"].firstMatch.waitForExistence(timeout: 60))
+        sleep(2)
         app.buttons["Avvia la traduzione"].firstMatch.tap()
         try capture(for: 4)
         XCUIDevice.shared.press(.home)
