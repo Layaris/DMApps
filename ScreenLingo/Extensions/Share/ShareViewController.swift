@@ -7,9 +7,18 @@ import UniformTypeIdentifiers
 /// everything else opens in the app.
 @objc(ShareViewController)
 final class ShareViewController: UIViewController {
+    private var hasStarted = false
+
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .systemBackground
+    }
+
+    /// Only now is there a window, which opening the app needs.
+    override func viewIsAppearing(_ animated: Bool) {
+        super.viewIsAppearing(animated)
+        guard !hasStarted else { return }
+        hasStarted = true
         Task { await receive() }
     }
 
@@ -54,14 +63,10 @@ final class ShareViewController: UIViewController {
         }
     }
 
-    /// The share sheet has no official way to open its app; when the usual detour is closed the
-    /// panel says where the content is waiting.
+    /// iOS may keep a share sheet from opening its app; the panel then says where the content waits.
     private func openApp(_ completion: @escaping (Bool) -> Void) {
-        let responders = sequence(first: self as UIResponder) { $0.next }
-        guard let application = responders.first(where: { $0 is UIApplication }) as? UIApplication else {
-            return completion(false)
-        }
-        application.open(URL(string: "screenlingo://shared")!) { completion($0) }
+        guard let scene = view.window?.windowScene else { return completion(false) }
+        scene.open(URL(string: "screenlingo://shared")!, options: nil) { completion($0) }
     }
 
     private func show(_ sheet: ShareSheet) {

@@ -151,8 +151,6 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.screenlingo.ios.Share
-        # Opening the app from the share sheet goes through UIApplication.
-        APPLICATION_EXTENSION_API_ONLY: NO
     info:
       path: Generated/Share-Info.plist
       properties:

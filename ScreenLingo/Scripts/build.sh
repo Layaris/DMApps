@@ -7,8 +7,8 @@ mkdir -p build
 
 if ! xcodebuild build -project ScreenLingo.xcodeproj -scheme ScreenLingo -configuration Release \
   -destination "generic/platform=iOS" -derivedDataPath build/derived \
-  CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO > build/build.log 2>&1; then
-  grep -E "error:|warning: .*error|BUILD FAILED" build/build.log | sort -u | sed "s|$PWD/||" | head -200
+  -IDEBuildingContinueBuildingAfterErrors=YES CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO > build/build.log 2>&1; then
+  grep -E "error:|BUILD FAILED" build/build.log | sort -u | sed "s|$PWD/||" | head -300
   exit 1
 fi
 grep -E "warning:" build/build.log | sort -u | sed "s|$PWD/||" | head -60 || true
