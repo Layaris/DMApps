@@ -126,6 +126,8 @@ http.createServer((request, response) => {
     response.end(readFileSync(join(__dirname, "Pages", `${page[1]}.html`)));
     return;
   }
+  // Safari also asks for the icon of the site.
+  if (request.method === "GET") return response.writeHead(404).end();
   let body = "";
   request.on("data", (part) => { body += part; });
   request.on("end", () => {

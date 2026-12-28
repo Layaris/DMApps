@@ -6077,30 +6077,30 @@
         }
       }
     },
-    "Open the new shortcut, tap WhatsApp in its first line and choose the apps to translate.": {
+    "Open the new shortcut, tap Edit and, next to WhatsApp, add or change the apps to translate.": {
       "localizations": {
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apri il nuovo comando, tocca WhatsApp nella prima riga e scegli le app da tradurre."
+            "value": "Apri il nuovo comando, tocca Modifica e, accanto a WhatsApp, aggiungi o cambia le app da tradurre."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abre el nuevo atajo, toca WhatsApp en la primera línea y elige las apps que quieres traducir."
+            "value": "Abre el nuevo atajo, toca Editar y, junto a WhatsApp, añade o cambia las apps que quieres traducir."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvrez le nouveau raccourci, touchez WhatsApp sur la première ligne et choisissez les apps à traduire."
+            "value": "Ouvrez le nouveau raccourci, touchez Modifier et, à côté de WhatsApp, ajoutez ou changez les apps à traduire."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffne den neuen Kurzbefehl, tippe in der ersten Zeile auf WhatsApp und wähle die Apps, die übersetzt werden sollen."
+            "value": "Öffne den neuen Kurzbefehl, tippe auf „Bearbeiten“ und ergänze oder ändere neben WhatsApp die Apps, die übersetzt werden sollen."
           }
         }
       }
@@ -9409,6 +9409,34 @@
         }
       }
     },
+    "Tap Automation is turned off and turn it on: iOS lets only you do it.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tocca l'avviso che l'automazione è disattivata e attivala: iOS permette di farlo solo a te."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca el aviso de que la automatización está desactivada y actívala: iOS solo te permite hacerlo a ti."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez l’avis indiquant que l’automatisation est désactivée et activez-la : iOS ne laisse que vous le faire."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe auf den Hinweis, dass die Automation deaktiviert ist, und schalte sie ein: Das kannst unter iOS nur du selbst."
+          }
+        }
+      }
+    },
     "Tap a word to see what it means here.": {
       "localizations": {
         "it": {
@@ -11449,34 +11477,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aktiviere ScreenLingo und erlaube es auf allen Websites."
-          }
-        }
-      }
-    },
-    "Turn on its automation: iOS lets only you do it.": {
-      "localizations": {
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Attiva la sua automazione: iOS permette di farlo solo a te."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Activa su automatización: iOS solo te permite hacerlo a ti."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Activez son automatisation : iOS ne laisse que vous le faire."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schalte die Automation ein: Das kannst unter iOS nur du selbst."
           }
         }
       }
