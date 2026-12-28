@@ -1,8 +1,8 @@
 #import <Foundation/Foundation.h>
 #import <objc/runtime.h>
 #import <dlfcn.h>
-int main(void) { @autoreleasepool {
-  for (NSString *n in @[@"WorkflowKit", @"ContentKit", @"ActionKit", @"WorkflowUI", @"VoiceShortcutClient"]) {
+int main(void) { setvbuf(stdout, NULL, _IONBF, 0); @autoreleasepool {
+  for (NSString *n in @[@"WorkflowKit"]) {
     NSString *p=[NSString stringWithFormat:@"/System/Library/PrivateFrameworks/%@.framework/%@",n,n];
     printf("%s %p\n", n.UTF8String, dlopen(p.UTF8String, RTLD_NOW)); }
   unsigned c=0; Class *all=objc_copyClassList(&c); NSMutableArray *names=[NSMutableArray new];
