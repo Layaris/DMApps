@@ -1,6 +1,7 @@
 import CoreGraphics
 import CoreVideo
 import Foundation
+import os
 import ScreenLingoCore
 import ScreenLingoKit
 
@@ -21,6 +22,7 @@ actor ScreenReader {
     private var preferences: Preferences
     private var isPaused = false
 
+    private let log = Logger(subsystem: "app.screenlingo", category: "reader")
     private let preparer = FramePreparer()
     private let detector = LanguageDetector.system
     private var gate = ChangeGate()
@@ -146,10 +148,15 @@ actor ScreenReader {
         let recognizer = TextRecognizer(languages: preferences.source.map { [$0] } ?? [])
         // A captured frame is never written to again.
         nonisolated(unsafe) let buffer = screen.buffer
-        guard let lines = try? await recognizer.lines(in: buffer, region: screen.region) else {
+        let lines: [RecognizedLine]
+        do {
+            lines = try await recognizer.lines(in: buffer, region: screen.region)
+        } catch {
+            log.error("The screen could not be read: \(error)")
             gate.reset()
             return
         }
+        log.info("Read \(lines.count) lines")
         // While this was reading the user may have changed the settings or scrolled on; the texts
         // are still the newest there are.
         let external = echo.external(lines, window: screen.window)

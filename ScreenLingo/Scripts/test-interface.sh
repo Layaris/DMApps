@@ -57,6 +57,8 @@ xcrun simctl spawn "$iphone" log show --last 30m --style compact --info \
   --predicate 'process == "ScreenLingo" AND subsystem BEGINSWITH "com.apple.UserNotifications"
     OR process == "SpringBoard" AND eventMessage CONTAINS "app.screenlingo" AND eventMessage CONTAINS[c] "notification"' \
   > build/interface-notifications.log 2>&1 || true
+xcrun simctl spawn "$iphone" log show --last 60m --style compact --info --predicate 'subsystem == "app.screenlingo"' \
+  > build/interface-app.log 2>&1 || true
 # The service of the simulators now and then drops a connection.
 for _ in 1 2 3; do
   xcrun simctl bootstatus "$iphone" -b > /dev/null && xcrun simctl ui "$iphone" appearance dark && break

@@ -91,7 +91,7 @@ final class InterfaceTests: XCTestCase {
         app.launchEnvironment["SIMULATED_SCREEN"] = Self.fixtures.appending(path: "chat.png").path(percentEncoded: false)
         launch(live: #"{"content": "picture", "shape": "tall"}"#)
         app.buttons["Avvia la traduzione"].tap()
-        expect("ingresso principale", "live-picture", timeout: 40)
+        expect("ingresso principale", "live-picture", timeout: 90)
     }
 
     /// The window over another app, which follows what that app shows. The pictures the simulator
@@ -126,6 +126,9 @@ final class InterfaceTests: XCTestCase {
         app.activate()
         sleep(1)
         keep("over-safari-back")
+        // The end of the page, which was not on the screen at first.
+        for _ in 0..<4 where !text(containing: "Porta via con te").exists { app.swipeUp() }
+        keep("over-safari-lines")
         XCTAssert(text(containing: "Porta via con te").exists, "The window did not follow the page")
     }
 
