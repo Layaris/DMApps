@@ -9,13 +9,16 @@ node Tests/ui/server.js > build/server.log 2>&1 &
 trap 'kill $!' EXIT
 
 device=$(xcrun simctl list devices available --json | python3 -c '
-import json, sys
-runtimes = json.load(sys.stdin)["devices"]
-version = lambda name: [int(part) for part in name.split("iOS-")[1].split("-")]
-newest = max((name for name in runtimes if "iOS-" in name and runtimes[name]), key=version)
+import json, re, sys
+runtimes = {name: found for name, found in json.load(sys.stdin)["devices"].items() if found and ".iOS-" in name}
+print("Simulators:", *runtimes, sep="\n  ", file=sys.stderr)
+# A runtime for a single model carries its name before the version.
+version = lambda name: [int(part) for part in re.findall(r"-(\d+)(?=-|$)", name)]
+newest = max(runtimes, key=version)
 phones = [device for device in runtimes[newest] if device["name"].startswith(sys.argv[1])]
 print(sorted(phones, key=lambda device: ("Pro" in device["name"], "Max" not in device["name"], device["name"]))[-1]["udid"])
 ' "${1:-iPhone}")
+xcrun simctl list devices | grep "$device"
 xcrun simctl boot "$device" || true
 
 status=0
