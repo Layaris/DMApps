@@ -87,26 +87,17 @@ struct NotificationsGuide: View {
     }
 }
 
-/// Adds a shortcut that comes with the app. Shortcuts opens and asks to confirm.
+/// Hands a shortcut that comes with the app over to Shortcuts, which only takes files from there.
 struct AddShortcutButton: View {
     private let shortcut: ReadyShortcut
-    @State private var isAdding = false
-    @State private var problem: String?
+    @State private var file: URL?
 
     init(_ shortcut: ReadyShortcut) { self.shortcut = shortcut }
 
     var body: some View {
-        Button("Add “\(shortcut.name)”", systemImage: "plus", action: add).disabled(isAdding)
-        if let problem { Text(problem).font(.footnote).foregroundStyle(.red) }
-    }
-
-    private func add() {
-        isAdding = true
-        problem = nil
-        Task {
-            do { try await shortcut.add() } catch { problem = error.localizedDescription }
-            isAdding = false
-        }
+        ShareLink(item: file ?? .temporaryDirectory) { Label("Add “\(shortcut.name)”", systemImage: "plus") }
+            .disabled(file == nil)
+            .task { file = try? shortcut.file() }
     }
 }
 
