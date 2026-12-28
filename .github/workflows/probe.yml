@@ -1,23 +1,22 @@
 name: Probe
-on: { push: { branches: [claude/probe-shortcuts] } }
+on: { push: { branches: [claude/probe-pip] } }
 permissions: { contents: read }
 jobs:
   probe:
     runs-on: xcode-27
-    timeout-minutes: 80
-    strategy: { fail-fast: false, matrix: { part: [phone, pad] } }
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v5
-      - name: App
+      - name: Capabilities
         run: |
-          sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"
-          brew install --quiet xcodegen; cd ScreenLingo; xcodegen > /dev/null
-          tests=ProbeTests; [ ${{ matrix.part }} = pad ] && tests=DemoTests/testNothing
-          sed -i '' "s/^run dark.*\$//; s/^run ipad.*\$//; s#^run iphone.*#run iphone \"\$iphone\" -only-testing:InterfaceTests/$tests#" Scripts/test-interface.sh
-          sed -i '' "s/^ipad=.*/echo \"\$iphone\" > build\/iphone; ipad=\$(newest 'iPad mini.*' || newest 'iPad.*'); echo \"\$ipad\" > build\/ipad/" Scripts/test-interface.sh
-          Scripts/test-interface.sh || true; grep PROBE build/interface-iphone.log || true
-          if [ ${{ matrix.part }} = pad ]; then ../probe/demo.sh "$(cat build/ipad)" live=testLive picture=testLivePicture
-          else ../probe/demo.sh "$(cat build/iphone)" shot=testScreenshot phone=testLive; fi
+          xcrun simctl list devicetypes | grep -E "iPhone 18 Pro|iPad mini|iPad Pro 1[13]"
+          mkdir out; find /Library/Developer/CoreSimulator /Applications/Xcode*.app/Contents/Developer/Platforms/iPhoneOS.platform -name "*.simdevicetype" 2>/dev/null | grep -E "iPhone 18 Pro|iPad mini" > types; cat types
+          while read -r t; do n=$(basename "$t" | tr ' ' _); ls -laR "$t/Contents" | head -30; for p in capabilities profile; do plutil -convert xml1 -o "out/$n.$p.xml" "$t/Contents/Resources/$p.plist"; done; done < types
+          grep -il "pip\|PictureInPicture" out/* || true
+          grep -n -i -A1 "pip\|pictureinpicture\|medusa\|nVh" out/* || true
+          R=$(xcrun simctl list runtimes --json | python3 -c 'import json,sys; print([r for r in json.load(sys.stdin)["runtimes"] if "iOS" in r["name"]][-1]["runtimeRoot"])'); echo "$R"
+          for f in System/Library/PrivateFrameworks/Pegasus.framework/Pegasus System/Library/Frameworks/AVKit.framework/AVKit; do ls -la "$R/$f"; done
+          C=$(find "$R/System/Library/Caches" "$R/System/Cryptexes" -name "dyld_sim_shared_cache_arm64*" 2>/dev/null | head -20); echo "$C"
+          for k in nVh/gwNpy7Jv1NOk00CMrw MedusaPIP PictureInPictureSupported pictureInPicture; do echo "== $k"; for c in $C; do strings -a "$c" | grep -i "$k" | sort -u | head -15; done; done
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "pictures-${{ matrix.part }}", path: "ScreenLingo/build/pictures\nScreenLingo/build/video" }
+        with: { name: out, path: out }
