@@ -11,10 +11,10 @@ final class InterfaceTests: XCTestCase {
     private static let fixtures = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "Fixtures")
 
     /// The app reads its preferences from the defaults, which launch arguments can stand in for.
-    @MainActor private func launch(hasSeenWelcome: Bool = true) {
+    @MainActor private func launch(hasSeenWelcome: Bool = true, live: String = "{}") {
         let preferences = """
             {"hasSeenWelcome": \(hasSeenWelcome), "engine": "custom", "customServer": "http://localhost:8099/v1",
-             "customModel": "test", "showsDraft": false, "homeCurrency": "EUR", "target": "it"}
+             "customModel": "test", "showsDraft": false, "homeCurrency": "EUR", "target": "it", "live": \(live)}
             """
         let hex = Data(preferences.utf8).map { String(format: "%02x", $0) }.joined()
         app.launchArguments += ["-preferences", "<\(hex)>"]
@@ -79,6 +79,14 @@ final class InterfaceTests: XCTestCase {
         XCTAssert(app.buttons["Avvia la traduzione"].waitForExistence(timeout: 5))
     }
 
+    /// The window that shows the screen itself, with the translations in the place of the texts.
+    @MainActor func testLivePicture() {
+        app.launchEnvironment["SIMULATED_SCREEN"] = Self.fixtures.appending(path: "chat.png").path(percentEncoded: false)
+        launch(live: #"{"content": "picture", "shape": "tall"}"#)
+        app.buttons["Avvia la traduzione"].tap()
+        expect("ingresso principale", "live-picture", timeout: 40)
+    }
+
     @MainActor func testNotification() {
         launch()
         app.buttons["Impostazioni"].firstMatch.tap()
@@ -113,6 +121,26 @@ final class InterfaceTests: XCTestCase {
         launch()
         open("notice.png")
         expect("Avviso di chiusura", "image", timeout: 60)
+    }
+
+    @MainActor func testMenu() {
+        launch()
+        open("menu.png")
+        let menu = app.buttons["Leggi come menu"].firstMatch
+        XCTAssert(menu.waitForExistence(timeout: 20))
+        keep("menu-photo")
+        menu.tap()
+        expect("Spiedini di pollo misti", "menu")
+        app.buttons["Aggiungine uno"].firstMatch.tap()
+        keep("menu-order")
+    }
+
+    @MainActor func testKeyPoints() {
+        launch()
+        open("notice.png")
+        expect("Avviso di chiusura", "image-text", timeout: 60)
+        app.buttons["Punti chiave"].firstMatch.tap()
+        expect("Chi ha prenotato", "key-points")
     }
 
     @MainActor func testBook() {
