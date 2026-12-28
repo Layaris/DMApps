@@ -221,6 +221,7 @@ final class VoiceSession {
         }
         window.onClose = { [weak self] in if self?.mode == .phone { self?.stop() } }
         window.onPause = { [weak self] in self?.setPaused($0) }
+        window.onFailure = { [weak self] in self?.problem = $0 }
         tasks.append(Task { [weak self] in
             // A crash or an empty battery costs a few seconds, not the whole recording.
             while !Task.isCancelled {
