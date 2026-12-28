@@ -1,6 +1,9 @@
 import Foundation
+<<<<<<< HEAD
 import Network
 import UIKit
+=======
+>>>>>>> claude/glossa
 
 /// A shortcut that comes with the app. Shortcuts asks the user to confirm it and adds it whole,
 /// with its automation, which iOS leaves switched off until the user turns it on.
@@ -24,6 +27,7 @@ enum ReadyShortcut: String {
     /// under another one leaves them without their actions, and only the way by hand remains.
     static let isAvailable = Bundle.main.bundleIdentifier == "app.screenlingo.ios"
 
+<<<<<<< HEAD
     /// Hands the file over to Shortcuts, which fetches it from an address.
     func add() async throws {
         guard let file = Bundle.main.url(forResource: rawValue, withExtension: "shortcut") else {
@@ -94,3 +98,16 @@ private nonisolated final class FileOffer: Sendable {
 
     func stop() { listener.cancel() }
 }
+=======
+    /// A copy named in the language of the app, since the shortcut takes the name of its file.
+    func file() throws -> URL {
+        guard let original = Bundle.main.url(forResource: rawValue, withExtension: "shortcut") else {
+            throw CocoaError(.fileNoSuchFile)
+        }
+        let copy = URL.temporaryDirectory.appending(path: name).appendingPathExtension("shortcut")
+        try? FileManager.default.removeItem(at: copy)
+        try FileManager.default.copyItem(at: original, to: copy)
+        return copy
+    }
+}
+>>>>>>> claude/glossa

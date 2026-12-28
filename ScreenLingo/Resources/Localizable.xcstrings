@@ -225,6 +225,34 @@
         }
       }
     },
+    "Action button": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tasto Azione"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Botón Acción"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bouton Action"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktionstaste"
+          }
+        }
+      }
+    },
     "Action button, Safari and other apps": {
       "localizations": {
         "it": {
@@ -501,6 +529,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Füge die Aktion Eine Mitteilung übersetzen von ScreenLingo hinzu."
+          }
+        }
+      }
+    },
+    "Add “%@”": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi “%@”"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir «%@»"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter « %@ »"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ hinzufügen"
           }
         }
       }
@@ -1261,6 +1317,34 @@
         }
       }
     },
+    "Back Tap": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tocco posteriore"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tocar atrás"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toucher le dos de l’appareil"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf Rückseite tippen"
+          }
+        }
+      }
+    },
     "Block advertising": {
       "localizations": {
         "it": {
@@ -1425,6 +1509,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Beide Sprachen"
+          }
+        }
+      }
+    },
+    "Both take a screenshot. The first shows it over the whole screen, with the translations where the texts stand; the second lists them in a panel, over the app you are using.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrambi scattano uno screenshot. Il primo lo mostra a tutto schermo, con le traduzioni al posto dei testi; il secondo le elenca in un pannello, sopra l'app che stai usando."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ambos hacen una captura de pantalla. El primero la muestra a pantalla completa, con las traducciones en el lugar de los textos; el segundo las enumera en un panel, sobre la app que estás usando."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous deux font une capture d’écran. Le premier l’affiche en plein écran, avec les traductions à la place des textes ; le second les liste dans un panneau, au-dessus de l’app que vous utilisez."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beide machen einen Screenshot. Der erste zeigt ihn bildschirmfüllend, mit den Übersetzungen an der Stelle der Texte; der zweite listet sie in einem Fenster über der App auf, die du gerade benutzt."
           }
         }
       }
@@ -1989,6 +2101,34 @@
         }
       }
     },
+    "Confirm with Add Shortcut.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conferma con Aggiungi comando rapido."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirma con Añadir atajo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmez avec Ajouter le raccourci."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bestätige mit „Kurzbefehl hinzufügen“."
+          }
+        }
+      }
+    },
     "Connect the iPhone to a Wi-Fi network first.": {
       "localizations": {
         "it": {
@@ -2097,6 +2237,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Inhalt"
+          }
+        }
+      }
+    },
+    "Control Center": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Centro di Controllo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Centro de control"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Centre de contrôle"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontrollzentrum"
           }
         }
       }
@@ -2769,6 +2937,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dienst"
+          }
+        }
+      }
+    },
+    "Every screenshot you take": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ogni screenshot che fai"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada captura que hagas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque capture que vous faites"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeder Screenshot, den du machst"
           }
         }
       }
@@ -3473,6 +3669,34 @@
         }
       }
     },
+    "Hold a free spot, Add a Control, Shortcut": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tieni premuto uno spazio libero, Aggiungi un controllo, Comando rapido"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén pulsado un hueco libre, Añadir un control, Atajo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maintenez un espace libre, Ajouter une commande, Raccourci"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freie Stelle gedrückt halten, Steuerelement hinzufügen, Kurzbefehl"
+          }
+        }
+      }
+    },
     "Illustration": {
       "localizations": {
         "it": {
@@ -3613,34 +3837,6 @@
         }
       }
     },
-    "In Settings, Action Button, choose Shortcut and pick it. For Back Tap, look in Accessibility, Touch.": {
-      "localizations": {
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In Impostazioni, Tasto Azione, scegli Comando rapido e selezionalo. Per il tocco sul retro vai in Accessibilità, Tocco."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En Ajustes, Botón de acción, elige Atajo y selecciónalo. Para el toque trasero ve a Accesibilidad, Tocar."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dans Réglages, Bouton Action, choisissez Raccourci et sélectionnez-le. Pour toucher le dos, allez dans Accessibilité, Toucher."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wähle in Einstellungen, Aktionstaste, Kurzbefehl und dann diesen. Für Auf Rückseite tippen gehe zu Bedienungshilfen, Tippen."
-          }
-        }
-      }
-    },
     "In the Shortcuts app open Automation, tap the plus and choose Notification.": {
       "localizations": {
         "it": {
@@ -3669,30 +3865,30 @@
         }
       }
     },
-    "In the Shortcuts app, make a shortcut with Take Screenshot, followed by Translate an image from ScreenLingo.": {
+    "In the Shortcuts app, make a shortcut with Take Screenshot, followed by Translate a screenshot in place from ScreenLingo.": {
       "localizations": {
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nell’app Comandi Rapidi crea un comando con Scatta istantanea schermo seguito da Traduci un’immagine di ScreenLingo."
+            "value": "Nell'app Comandi Rapidi crea un comando con Scatta istantanea schermo, seguito da Traduci uno screenshot sul posto di ScreenLingo."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "En la app Atajos crea un atajo con Hacer captura de pantalla, seguido de Traducir una imagen de ScreenLingo."
+            "value": "En la app Atajos, crea un atajo con Hacer captura de pantalla, seguido de Traducir una captura en su sitio de ScreenLingo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dans l’app Raccourcis, créez un raccourci avec Prendre une capture d’écran, suivi de Traduire une image de ScreenLingo."
+            "value": "Dans l’app Raccourcis, créez un raccourci avec Prendre une capture d’écran, suivi de Traduire une capture sur place de ScreenLingo."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Erstelle in der App Kurzbefehle einen Kurzbefehl mit Bildschirmfoto aufnehmen, gefolgt von Ein Bild übersetzen von ScreenLingo."
+            "value": "Lege in der App „Kurzbefehle“ einen Kurzbefehl mit „Bildschirmfoto aufnehmen“ an, gefolgt von „Screenshot an Ort und Stelle übersetzen“ von ScreenLingo."
           }
         }
       }
@@ -4365,6 +4561,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vergrößerung"
+          }
+        }
+      }
+    },
+    "Make it by hand": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creala a mano"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crearla a mano"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La créer à la main"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von Hand anlegen"
           }
         }
       }
@@ -5849,6 +6073,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Safari-Einstellungen öffnen"
+          }
+        }
+      }
+    },
+    "Open the new shortcut, tap WhatsApp in its first line and choose the apps to translate.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri il nuovo comando, tocca WhatsApp nella prima riga e scegli le app da tradurre."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre el nuevo atajo, toca WhatsApp en la primera línea y elige las apps que quieres traducir."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrez le nouveau raccourci, touchez WhatsApp sur la première ligne et choisissez les apps à traduire."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne den neuen Kurzbefehl, tippe in der ersten Zeile auf WhatsApp und wähle die Apps, die übersetzt werden sollen."
           }
         }
       }
@@ -7953,6 +8205,62 @@
         }
       }
     },
+    "Settings, Accessibility, Touch, Back Tap": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impostazioni, Accessibilità, Tocco, Tocco posteriore"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes, Accesibilidad, Tocar, Tocar atrás"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages, Accessibilité, Toucher, Toucher le dos de l’appareil"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen, Bedienungshilfen, Tippen, Auf Rückseite tippen"
+          }
+        }
+      }
+    },
+    "Settings, Action Button, Shortcut": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impostazioni, Tasto Azione, Comando rapido"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes, Botón Acción, Atajo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages, Bouton Action, Raccourci"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen, Aktionstaste, Kurzbefehl"
+          }
+        }
+      }
+    },
     "Shape": {
       "localizations": {
         "it": {
@@ -9241,6 +9549,34 @@
         }
       }
     },
+    "The automation": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'automazione"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La automatización"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’automatisation"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Automation"
+          }
+        }
+      }
+    },
     "The credit with the provider is used up.": {
       "localizations": {
         "it": {
@@ -9713,34 +10049,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stil und Anweisungen gelten für Sprachmodelle. Apple Übersetzen, DeepL und Google ignorieren sie."
-          }
-        }
-      }
-    },
-    "The translation appears over the app you are using, without opening ScreenLingo.": {
-      "localizations": {
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La traduzione appare sopra l’app che stai usando, senza aprire ScreenLingo."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La traducción aparece sobre la app que estás usando, sin abrir ScreenLingo."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La traduction s’affiche au-dessus de l’app en cours, sans ouvrir ScreenLingo."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Übersetzung erscheint über der aktuellen App, ohne ScreenLingo zu öffnen."
           }
         }
       }
@@ -10529,6 +10837,34 @@
         }
       }
     },
+    "Translate every screenshot": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traduci ogni screenshot"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traducir cada captura"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traduire chaque capture"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeden Screenshot übersetzen"
+          }
+        }
+      }
+    },
     "Translate from": {
       "localizations": {
         "it": {
@@ -10553,6 +10889,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Übersetzen aus"
+          }
+        }
+      }
+    },
+    "Translate in a panel": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traduci in un pannello"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traducir en un panel"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traduire dans un panneau"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In einem Fenster übersetzen"
           }
         }
       }
@@ -10609,6 +10973,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "In eine andere Sprache übersetzen"
+          }
+        }
+      }
+    },
+    "Translate notifications": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traduci le notifiche"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traducir las notificaciones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traduire les notifications"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mitteilungen übersetzen"
           }
         }
       }
@@ -10693,6 +11085,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bildschirm übersetzen"
+          }
+        }
+      }
+    },
+    "Translate the whole screen": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traduci tutto lo schermo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traducir toda la pantalla"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traduire tout l’écran"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ganzen Bildschirm übersetzen"
           }
         }
       }
@@ -10805,6 +11225,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Übersetzt einen Text mit dem in ScreenLingo gewählten Dienst."
+          }
+        }
+      }
+    },
+    "Translates each screenshot in a panel as soon as it is saved. After adding it, turn on its automation in Shortcuts.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traduce ogni screenshot in un pannello appena viene salvato. Dopo averlo aggiunto, attiva la sua automazione in Comandi Rapidi."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traduce cada captura en un panel en cuanto se guarda. Después de añadirlo, activa su automatización en Atajos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traduit chaque capture dans un panneau dès qu’elle est enregistrée. Après l’ajout, activez son automatisation dans Raccourcis."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übersetzt jeden Screenshot in einem Fenster, sobald er gesichert ist. Schalte nach dem Hinzufügen die Automation in „Kurzbefehle“ ein."
           }
         }
       }
@@ -11001,6 +11449,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aktiviere ScreenLingo und erlaube es auf allen Websites."
+          }
+        }
+      }
+    },
+    "Turn on its automation: iOS lets only you do it.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attiva la sua automazione: iOS permette di farlo solo a te."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activa su automatización: iOS solo te permite hacerlo a ti."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activez son automatisation : iOS ne laisse que vous le faire."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schalte die Automation ein: Das kannst unter iOS nur du selbst."
           }
         }
       }
@@ -11617,6 +12093,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Woher bekomme ich einen Schlüssel?"
+          }
+        }
+      }
+    },
+    "Where to put the shortcut": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dove mettere il comando"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dónde poner el atajo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Où placer le raccourci"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wohin mit dem Kurzbefehl"
           }
         }
       }
