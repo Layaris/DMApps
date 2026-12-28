@@ -33,7 +33,7 @@ extension LanguageDetector {
 
 /// Apple's translation, on the device. Free and private; it needs the languages to be downloaded.
 public actor AppleTranslator: TranslationEngine {
-    private let strategy: TranslationSession.Strategy
+    private let usesIntelligence: Bool
     private let detector: LanguageDetector
     private var sessions: [String: TranslationSession] = [:]
     private var lastSource: Language?
@@ -43,7 +43,7 @@ public actor AppleTranslator: TranslationEngine {
 
     /// - Parameter usesIntelligence: takes the slower, better model of Apple Intelligence.
     public init(usesIntelligence: Bool, detector: LanguageDetector = .system) {
-        strategy = usesIntelligence ? .highFidelity : .lowLatency
+        self.usesIntelligence = usesIntelligence
         identifier = usesIntelligence ? "apple-intelligence" : "apple"
         self.detector = detector
     }
@@ -81,7 +81,9 @@ public actor AppleTranslator: TranslationEngine {
     private func translate(
         _ segments: [Segment], from source: Language, _ request: TranslationRequest
     ) async throws -> [Int: String] {
-        let session = try await session(from: source, to: request.target)
+        // The framework runs a session's work off the actor and queues it there, but does not mark
+        // the class as safe to share.
+        nonisolated(unsafe) let session = try await session(from: source, to: request.target)
         let requests = segments.map { segment in
             TranslationSession.Request(
                 sourceText: request.glossary.apply(to: segment.text), clientIdentifier: String(segment.id)
@@ -97,22 +99,28 @@ public actor AppleTranslator: TranslationEngine {
     private func session(from source: Language, to target: Language) async throws -> TranslationSession {
         let name = "\(source.code)>\(target.code)"
         if let session = sessions[name] { return session }
-        switch await Self.status(from: source, to: target, strategy: strategy) {
+        switch await Self.status(from: source, to: target, usesIntelligence: usesIntelligence) {
         case .installed: break
         case .supported: throw TranslationFailure.needsDownload
         default: throw TranslationFailure.unsupportedPair
         }
         let session = TranslationSession(
-            installedSource: source.locale, target: target.locale, preferredStrategy: strategy
+            installedSource: source.locale, target: target.locale,
+            preferredStrategy: Self.strategy(usesIntelligence)
         )
         sessions[name] = session
         return session
     }
 
     public static func status(
-        from source: Language, to target: Language, strategy: TranslationSession.Strategy = .lowLatency
+        from source: Language, to target: Language, usesIntelligence: Bool = false
     ) async -> LanguageAvailability.Status {
-        await LanguageAvailability(preferredStrategy: strategy).status(from: source.locale, to: target.locale)
+        await LanguageAvailability(preferredStrategy: strategy(usesIntelligence))
+            .status(from: source.locale, to: target.locale)
+    }
+
+    private static func strategy(_ usesIntelligence: Bool) -> TranslationSession.Strategy {
+        usesIntelligence ? .highFidelity : .lowLatency
     }
 
     public static func supportedLanguages() async -> [Language] {
