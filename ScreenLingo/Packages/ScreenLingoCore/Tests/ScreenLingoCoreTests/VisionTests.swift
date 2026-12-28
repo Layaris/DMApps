@@ -261,10 +261,20 @@ import Testing
 
     @Test func echoIsDropped() {
         var filter = EchoFilter()
-        filter.remember(["Impostazioni e privacy"])
+        filter.remember(translations: ["Impostazioni e privacy"], originals: ["Settings and privacy"])
         let lines = [line("Impostazioni e", 0, 0, 100, 20), line("Settings", 0, 40, 100, 20)]
         #expect(filter.external(lines, window: nil).map(\.text) == ["Settings"])
         let window = CGRect(x: 0, y: 30, width: 200, height: 60)
         #expect(filter.external(lines, window: window).map(\.text) == ["Impostazioni e"])
+    }
+
+    @Test func whatIsBeingTranslatedStaysWhenTheWindowIsHidden() {
+        var filter = EchoFilter()
+        filter.remember(translations: ["Ci vediamo domani", "WhatsApp"], originals: ["明日会いましょう", "WhatsApp"])
+        let screen = [line("明日会いましょう", 0, 0, 300, 40), line("WhatsApp", 0, 60, 200, 40)]
+        #expect(filter.external(screen, window: nil).count == 2)
+        // The same text a second time, smaller, is the original the window shows.
+        let window = [line("明日会いましょう", 500, 0, 150, 20), line("Ci vediamo domani", 500, 30, 200, 24)]
+        #expect(filter.external(screen + window, window: nil).map(\.frame) == screen.map(\.frame))
     }
 }

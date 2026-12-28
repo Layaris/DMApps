@@ -237,7 +237,7 @@ actor ScreenReader {
                 id: item.id, source: item.source.text, translation: item.translation, isDraft: item.stage == .draft
             )
         }
-        echo.remember(lines.flatMap { [$0.translation, preferences.live.showsOriginal ? $0.source : nil].compactMap(\.self) })
+        echo.remember(translations: lines.compactMap(\.translation), originals: lines.map(\.source))
         onUpdate(.lines(lines))
 
         let note = failure.map(\.message)

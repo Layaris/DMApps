@@ -104,29 +104,39 @@ public struct WindowLocator: Sendable {
     }
 }
 
-/// Keeps ScreenLingo from translating its own translations.
+/// Keeps ScreenLingo from translating what its own window says.
 public struct EchoFilter: Sendable {
-    private var shown: [String] = []
+    private var translations: [String] = []
+    private var originals: [String] = []
 
     public init() {}
 
     /// Records what the window currently shows.
-    public mutating func remember(_ texts: [String]) {
-        shown = texts.map(TextSimilarity.fingerprint).filter { $0.count >= 4 }
+    public mutating func remember(translations: [String], originals: [String]) {
+        self.translations = translations.map(TextSimilarity.fingerprint).filter { $0.count >= Self.shortest }
+        self.originals = originals.map(TextSimilarity.fingerprint).filter { $0.count >= Self.shortest }
     }
 
-    /// Drops lines inside the window and, when the window was not found, lines that repeat its text.
+    /// Drops the lines inside the window. When the window was not found, because it is hidden at the
+    /// side or something covers its mark, drops the lines that repeat its text.
     public func external(_ lines: [RecognizedLine], window: CGRect?) -> [RecognizedLine] {
-        lines.filter { line in
-            if let window {
+        if let window {
+            return lines.filter { line in
                 let covered = line.frame.intersection(window)
-                guard !covered.isNull, covered.width * covered.height
-                        > 0.5 * line.frame.width * line.frame.height else { return true }
-                return false
+                return covered.isNull || covered.width * covered.height <= 0.5 * line.frame.width * line.frame.height
             }
-            let text = TextSimilarity.fingerprint(line.text)
-            guard text.count >= 4 else { return true }
-            return !shown.contains { $0.contains(text) }
         }
+        let texts = lines.map { TextSimilarity.fingerprint($0.text) }
+        // An original is still on the screen it came from, and there it is larger than in the window.
+        var largest: [String: CGFloat] = [:]
+        for (line, text) in zip(lines, texts) { largest[text] = max(largest[text] ?? 0, line.glyphSize) }
+        return zip(lines, texts).filter { line, text in
+            guard text.count >= Self.shortest else { return true }
+            if originals.contains(where: { $0.contains(text) }) { return line.glyphSize >= 0.85 * largest[text, default: 0] }
+            return !translations.contains { $0.contains(text) }
+        }.map(\.0)
     }
+
+    /// Shorter texts repeat by chance.
+    private static let shortest = 4
 }

@@ -73,6 +73,11 @@ final class InterfaceTests: XCTestCase {
         launch()
         app.buttons["Avvia la traduzione"].tap()
         expect("ingresso principale", "live", timeout: 40)
+        // The screen is read again every few seconds and has to say the same.
+        for _ in 0..<8 {
+            sleep(1)
+            XCTAssert(text(containing: "ingresso principale").exists, "The translation went away")
+        }
         app.swipeUp()
         keep("live-lines")
         app.buttons["Pausa"].tap()
