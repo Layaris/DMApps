@@ -19,11 +19,32 @@ final class DemoTests: XCTestCase {
         repeat { try XCUIScreen.main.screenshot().pngRepresentation.write(to: screen, options: .atomic) } while Date() < end
     }
 
-    @MainActor private func page(_ name: String) {
-        XCUIDevice.shared.system.open(URL(string: "http://localhost:8099/pages/\(name)")!)
-        XCTAssert(safari.wait(for: .runningForeground, timeout: 60))
-        sleep(8)
-        for label in ["Continua", "Non ora", "Chiudi"] { let button = safari.buttons[label].firstMatch; if button.exists { button.tap(); sleep(1) } }
+    /// Opens a page and waits until its words are there, which can take minutes here.
+    @MainActor private func page(_ name: String, showing words: String) {
+        for take in 1...4 {
+            XCUIDevice.shared.system.open(URL(string: "http://localhost:8099/pages/\(name)")!)
+            _ = safari.wait(for: .runningForeground, timeout: 60)
+            for _ in 0..<12 {
+                if isShown(words) { sleep(2); return }
+                for label in ["Continua", "Non ora", "Chiudi"] { let button = safari.buttons[label].firstMatch; if button.exists { button.tap(); sleep(1) } }
+                sleep(2)
+            }
+            print("DEMO page \(name) not there, take \(take)")
+        }
+        XCTFail("The page \(name) does not appear")
+    }
+
+    @MainActor private func isShown(_ words: String) -> Bool {
+        safari.state == .runningForeground
+            && safari.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch.exists
+    }
+
+    /// Before the recording starts: both apps have been opened once and the page is there.
+    @MainActor func testWarmUp() throws {
+        page("diner", showing: "しおかぜ"); page("market", showing: "朝市")
+        try capture(for: 0)
+        app.launch(); sleep(5); app.terminate()
+        XCUIDevice.shared.press(.home); sleep(3)
     }
 
     @MainActor func testNothing() {}
@@ -40,7 +61,7 @@ final class DemoTests: XCTestCase {
     }
 
     @MainActor func testLive() throws {
-        page("market")
+        page("market", showing: "朝市")
         try capture(for: 0)
         XCUIDevice.shared.press(.home)
         sleep(2)
@@ -48,11 +69,14 @@ final class DemoTests: XCTestCase {
         app.launch()
         sleep(3)
         app.buttons["Avvia la traduzione"].firstMatch.tap()
-        try capture(for: 3)
+        try capture(for: 4)
         XCUIDevice.shared.press(.home)
         try capture(for: 2)
-        safari.activate()
-        try capture(for: 9)
+        let icon = home.icons["Safari"].firstMatch
+        if icon.waitForExistence(timeout: 10) { icon.tap() }
+        if !safari.wait(for: .runningForeground, timeout: 15) || !isShown("朝市") { page("market", showing: "朝市") }
+        print("DEMO there \(Date().timeIntervalSince1970)")
+        try capture(for: 10)
         keep("over")
         for step in 0..<4 {
             let web = safari.webViews.firstMatch
@@ -71,7 +95,7 @@ final class DemoTests: XCTestCase {
         try capture(for: 0)
         app.launch()
         sleep(2)
-        page("diner")
+        page("diner", showing: "しおかぜ")
         print("DEMO start \(Date().timeIntervalSince1970)")
         sleep(2)
         XCUIDevice.shared.press(.action)
