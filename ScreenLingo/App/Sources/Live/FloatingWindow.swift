@@ -19,6 +19,8 @@ final class FloatingWindow: NSObject {
     var onClose: () -> Void = {}
     /// The user pressed pause or play in the window.
     var onPause: (Bool) -> Void = { _ in }
+    /// iOS did not open the window. The text says why and what to try.
+    var onFailure: (String) -> Void = { _ in }
 
     private var controller: AVPictureInPictureController?
     private var isPaused = false
@@ -149,6 +151,13 @@ extension FloatingWindow: AVPictureInPictureControllerDelegate {
         isShown = true
         demo.notice("shown")
         isRestoring = false
+    }
+
+    func pictureInPictureController(
+        _ controller: AVPictureInPictureController, failedToStartPictureInPictureWithError error: any Error
+    ) {
+        let reason = error.localizedDescription
+        onFailure(String(localized: "iOS did not open the window. Close any other floating video and start again. (\(reason))"))
     }
 
     func pictureInPictureController(

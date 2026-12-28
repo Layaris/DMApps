@@ -67,6 +67,7 @@ final class LiveSession {
         }
         window.onClose = { [weak self] in self?.stop() }
         window.onPause = { [weak self] in self?.setPaused($0) }
+        window.onFailure = { [weak self] in self?.problem = $0 }
         phase = .starting
         if preferences.live.scope == .clipboard {
             begin()
