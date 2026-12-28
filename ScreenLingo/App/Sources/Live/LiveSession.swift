@@ -144,12 +144,12 @@ final class LiveSession {
         }
         self.reader = reader
         reading = Task { await reader.run() }
-        Task {
+        Task { [weak self, window, preferences] in
             await window.painter.setStyle(WindowStyle(preferences.live))
             await window.painter.setPreview { [weak self] image in
                 Task { @MainActor in self?.showPreview(image) }
             }
-            if preferences.live.scope == .network { await startServer() } else { await window.open() }
+            if preferences.live.scope == .network { await self?.startServer() } else { await window.open() }
         }
     }
 

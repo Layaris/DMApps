@@ -132,7 +132,7 @@ actor LocalServer {
             guard getnameinfo(
                 address, socklen_t(address.pointee.sa_len), &host, socklen_t(host.count), nil, 0, NI_NUMERICHOST
             ) == 0 else { continue }
-            addresses[String(cString: interface.ifa_name)] = String(cString: host)
+            addresses[String(cString: interface.ifa_name)] = host.withUnsafeBufferPointer { String(cString: $0.baseAddress!) }
         }
         return addresses["en0"] ?? addresses["bridge100"]
     }

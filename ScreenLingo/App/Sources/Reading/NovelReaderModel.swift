@@ -128,7 +128,8 @@ final class NovelReaderModel {
         spoken = next
         source.place.part = next
         reach(next)
-        Task {
+        Task { [weak self] in
+            guard let self else { return }
             // The voice may catch up with the translation; give it a moment before using the original.
             for _ in 0..<40 where translations[next] == nil && failure == nil { try? await Task.sleep(for: .milliseconds(250)) }
             guard spoken == next else { return }

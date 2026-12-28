@@ -48,7 +48,6 @@ jobs:
           xcode=$(ls -d /Applications/Xcode*.app | sort -V | tail -1)
           sudo xcode-select -s "$xcode"
           xcodebuild -version
-          grep -rhoE "com\.apple\.[A-Za-z.-]*translation[A-Za-z.-]*" "$xcode/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library/Xcode/Templates" "$xcode/Contents/Developer/Library/Xcode/Templates" 2>/dev/null | sort -u || true
       - name: Generate the project
         run: |
           brew install --quiet xcodegen

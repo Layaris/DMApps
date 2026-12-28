@@ -106,7 +106,7 @@ final class ScreenCapture: NSObject {
     private func configuration() -> SCStreamConfiguration {
         let configuration = SCStreamConfiguration()
         // Sharp enough for small print; more pixels cost time without helping the reading.
-        let screen = UIScreen.main.nativeBounds.size
+        let screen = DeviceScreen.size
         let scale = min(1, 1290 / screen.width)
         configuration.width = Int(screen.width * scale)
         configuration.height = Int(screen.height * scale)

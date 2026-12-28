@@ -119,7 +119,7 @@ final class ImageDocument: Identifiable, Hashable {
     // MARK: Work
 
     private func prepare(_ data: [Data], arePhotos: Bool) async {
-        let screenWidth = Int(UIScreen.main.nativeBounds.width)
+        let screenWidth = Int(DeviceScreen.size.width)
         let result = await Task.detached { () -> (images: [CGImage], originals: [Int: CGImage], isScreen: Bool) in
             let preparer = PhotoPreparer()
             var images = data.compactMap(preparer.decode)
