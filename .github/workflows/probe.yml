@@ -12,8 +12,9 @@ jobs:
           sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"
           brew install --quiet xcodegen; cd ScreenLingo; xcodegen > /dev/null
           sed -i '' 's/^run dark.*$//; s/^run ipad.*$//; s#^run iphone.*#run iphone "$iphone" -only-testing:InterfaceTests/ProbeTests#' Scripts/test-interface.sh
+          sed -i '' 's/^ipad=/echo "$iphone" > build\/iphone; ipad=/' Scripts/test-interface.sh
           Scripts/test-interface.sh || true; grep PROBE build/interface-iphone.log || true
-          ../probe/demo.sh live=testLive
+          ../probe/demo.sh live=testLive shot=testScreenshot
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: pictures, path: "ScreenLingo/build/pictures\nScreenLingo/build/video" }

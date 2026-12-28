@@ -3,7 +3,8 @@
 cd "$(dirname "$0")/../ScreenLingo"
 mkdir -p build/video
 node Tests/ui/server.js > build/server-demo.log 2>&1 & server=$!
-iphone=$(xcrun simctl list devices booted --json | python3 -c 'import json,sys; print([d["udid"] for v in json.load(sys.stdin)["devices"].values() for d in v if d["name"].startswith("iPhone")][0])')
+iphone=$(cat build/iphone)
+xcrun simctl bootstatus "$iphone" -b > /dev/null
 xcrun simctl spawn "$iphone" defaults write -g AppleLanguages -array it-IT
 xcrun simctl spawn "$iphone" defaults write -g AppleLocale it_IT
 xcrun simctl shutdown "$iphone"; sleep 3; xcrun simctl bootstatus "$iphone" -b > /dev/null

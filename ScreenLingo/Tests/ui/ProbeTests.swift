@@ -52,32 +52,40 @@ final class ProbeTests: XCTestCase {
         let add = shortcuts.buttons["Add Shortcut"].firstMatch
         XCTAssert(add.waitForExistence(timeout: 40)); keep("\(name)-add"); add.tap(); sleep(3); keep("\(name)-added", shortcuts)
     }
-    @MainActor func test1Screen() {
-        share("Action button", "Translate the whole screen", "screen")
-        look("Translate the whole screen", "screen-look")
-    }
-    @MainActor func test2Action() {
-        let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences"); settings.terminate(); settings.launch()
-        settings.descendants(matching: .any)["Action Button"].firstMatch.tap(); sleep(3)
-        for page in 0..<8 {
-            keep("action-\(page)", settings)
-            let pick = settings.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "shortcut")).firstMatch
-            if pick.exists { pick.tap(); sleep(4); keep("action-pick", settings)
-                let mine = settings.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Translate the whole")).firstMatch
-                if mine.waitForExistence(timeout: 5) { mine.tap(); sleep(2) } else { print("PROBE not offered") }
-                keep("action-picked", settings); break }
-            settings.swipeLeft(); sleep(1)
-        }
-        XCUIDevice.shared.press(.home)
-        XCUIDevice.shared.system.open(URL(string: "http://localhost:8099/pages/diner")!); sleep(8)
-        XCUIDevice.shared.press(.action)
-        for step in 0..<9 { sleep(2); keep("run-\(step)", home); answer("run", agree) }
-        keep("run-end", XCUIApplication())
-    }
-    @MainActor func test3Notifications() {
+    @MainActor func test1Screen() { share("Action button", "Translate the whole screen", "screen") }
+    @MainActor func test2Notifications() {
         share("Notifications from other apps", "Translate notifications", "notify")
         look("Translate notifications", "notify-look")
-        let app = shortcuts.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "WhatsApp")).firstMatch
-        if app.exists { app.tap(); sleep(3); keep("notify-apps", shortcuts) }
+        shortcuts.buttons["Expand"].firstMatch.tap(); sleep(3); keep("notify-expanded", shortcuts)
+        shortcuts.staticTexts["Automation is turned off"].firstMatch.tap(); sleep(4); keep("notify-off", shortcuts)
+        shortcuts.buttons["_array_add_"].firstMatch.tap(); sleep(6); keep("notify-plus", shortcuts)
     }
+    @MainActor func test3Action() {
+        let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences"); settings.terminate(); settings.launch()
+        settings.descendants(matching: .any)["Action Button"].firstMatch.tap(); sleep(3)
+        let pick = settings.buttons["Choose a Shortcut…"].firstMatch
+        for _ in 0..<5 { if pick.exists { break }; settings.swipeLeft(); sleep(2) }
+        pick.tap()
+        let mine = settings.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Translate the whole")).firstMatch
+        let found = mine.waitForExistence(timeout: 90); keep("action-pick", settings)
+        if found { mine.tap(); sleep(4) } else {
+            let list = settings.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Shortcuts")).firstMatch
+            if list.exists { list.tap(); sleep(5); keep("action-list", settings); if mine.exists { mine.tap(); sleep(4) } }
+        }
+        keep("action-picked", settings)
+        XCTAssert(found)
+    }
+    @MainActor private func run(_ name: String) {
+        let app = XCUIApplication()
+        let preferences = #"{"hasSeenWelcome": true, "engine": "custom", "customServer": "http://localhost:8099/v1", "customModel": "test", "target": "it"}"#
+        app.launchArguments = ["-preferences", "<\(Data(preferences.utf8).map { String(format: "%02x", $0) }.joined())>"]
+        app.launch(); sleep(3)
+        XCUIDevice.shared.system.open(URL(string: "http://localhost:8099/pages/diner")!); sleep(10)
+        XCUIDevice.shared.press(.action)
+        for step in 0..<12 { sleep(2); keep("\(name)-\(step)")
+            for label in ["Always Allow", "Allow", "Allow Always"] { let b = home.buttons[label].firstMatch; if b.exists { b.tap(); print("PROBE run tapped \(label)"); break } } }
+        keep("\(name)-home", home); keep("\(name)-app", app)
+    }
+    @MainActor func test4Run() { run("run") }
+    @MainActor func test5RunAgain() { run("again") }
 }

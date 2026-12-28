@@ -49,4 +49,25 @@ final class DemoTests: XCTestCase {
         try capture(for: 4)
         print("DEMO end \(Date().timeIntervalSince1970)")
     }
+
+    /// The Action button runs the shortcut that takes a screenshot and hands it to ScreenLingo.
+    @MainActor func testScreenshot() throws {
+        try capture(for: 0)
+        app.launch()
+        sleep(2)
+        page("diner")
+        print("DEMO start \(Date().timeIntervalSince1970)")
+        sleep(2)
+        XCUIDevice.shared.press(.action)
+        let translated = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "gamberi")).firstMatch
+        print("DEMO translated \(translated.waitForExistence(timeout: 40)) \(Date().timeIntervalSince1970)")
+        sleep(5)
+        let tree = XCTAttachment(string: app.debugDescription); tree.name = "shot-tree"; tree.lifetime = .keepAlways; add(tree)
+        for label in ["Mostra l’originale", "Mostra l'originale", "Mostra la traduzione"] {
+            let button = app.buttons[label].firstMatch
+            if button.exists { button.tap(); sleep(3) }
+        }
+        sleep(2)
+        print("DEMO end \(Date().timeIntervalSince1970)")
+    }
 }
