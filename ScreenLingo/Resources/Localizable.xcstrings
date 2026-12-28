@@ -505,6 +505,34 @@
         }
       }
     },
+    "Add the action Translate a notification from ScreenLingo.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi l’azione Traduci una notifica di ScreenLingo."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade la acción Traducir una notificación de ScreenLingo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoutez l’action Traduire une notification de ScreenLingo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Füge die Aktion Eine Mitteilung übersetzen von ScreenLingo hinzu."
+          }
+        }
+      }
+    },
     "Address": {
       "localizations": {
         "it": {
@@ -613,6 +641,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "Die Allergene stammen aus der Karte und den üblichen Zutaten des Gerichts. Frage bei einer Allergie immer das Personal."
+          }
+        }
+      }
+    },
+    "Allow notifications": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consenti le notifiche"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir notificaciones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autoriser les notifications"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mitteilungen erlauben"
+          }
+        }
+      }
+    },
+    "Allow notifications for ScreenLingo in the Settings of the iPhone.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consenti le notifiche di ScreenLingo nelle Impostazioni dell’iPhone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permite las notificaciones de ScreenLingo en los Ajustes del iPhone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autorisez les notifications de ScreenLingo dans les Réglages de l’iPhone."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erlaube Mitteilungen von ScreenLingo in den Einstellungen des iPhone."
           }
         }
       }
@@ -753,6 +837,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Jeder Server mit dem OpenAI-Format, etwa Ollama."
+          }
+        }
+      }
+    },
+    "App": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App"
           }
         }
       }
@@ -1565,6 +1677,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aus Fotos wählen"
+          }
+        }
+      }
+    },
+    "Choose the app, for example WhatsApp, and Run Immediately.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli l’app, per esempio WhatsApp, ed Esegui subito."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige la app, por ejemplo WhatsApp, y Ejecutar inmediatamente."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez l’app, par exemple WhatsApp, puis Exécuter immédiatement."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle die App, zum Beispiel WhatsApp, und Sofort ausführen."
           }
         }
       }
@@ -3165,90 +3305,6 @@
         }
       }
     },
-    "ScreenLingo is free software under the MIT licence. It has no accounts, no advertising and no analytics.": {
-      "localizations": {
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ScreenLingo è software libero con licenza MIT. Non ha account, pubblicità né statistiche."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ScreenLingo es software libre con licencia MIT. No tiene cuentas, publicidad ni analíticas."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ScreenLingo est un logiciel libre sous licence MIT. Sans compte, sans publicité et sans statistiques."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ScreenLingo ist freie Software unter der MIT-Lizenz. Ohne Konten, Werbung oder Analyse."
-          }
-        }
-      }
-    },
-    "ScreenLingo listens to both languages and recognises who is speaking. In noisy places you can choose the side yourself.": {
-      "localizations": {
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ScreenLingo ascolta entrambe le lingue e riconosce chi sta parlando. Nei posti rumorosi puoi scegliere tu il lato."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ScreenLingo escucha los dos idiomas y reconoce quién habla. En sitios ruidosos puedes elegir tú el lado."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ScreenLingo écoute les deux langues et reconnaît qui parle. Dans un lieu bruyant, vous pouvez choisir le côté vous-même."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ScreenLingo hört beide Sprachen und erkennt, wer spricht. In lauter Umgebung kannst du die Seite selbst wählen."
-          }
-        }
-      }
-    },
-    "ScreenLingo opens EPUB, CBZ, PDF and text files.": {
-      "localizations": {
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ScreenLingo apre file EPUB, CBZ, PDF e di testo."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ScreenLingo abre archivos EPUB, CBZ, PDF y de texto."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ScreenLingo ouvre les fichiers EPUB, CBZ, PDF et texte."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ScreenLingo öffnet EPUB-, CBZ-, PDF- und Textdateien."
-          }
-        }
-      }
-    },
     "Glossary": {
       "localizations": {
         "it": {
@@ -3417,6 +3473,34 @@
         }
       }
     },
+    "In Message put the text of the notification, in Title its title. In App write the name of the app.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Messaggio metti il testo della notifica, in Titolo il suo titolo. In App scrivi il nome dell’app."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En Mensaje pon el texto de la notificación y en Título su título. En App escribe el nombre de la app."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans Message, mettez le texte de la notification, dans Titre son titre. Dans App, écrivez le nom de l’app."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setze bei Nachricht den Text der Mitteilung ein, bei Titel ihren Titel. Schreibe bei App den Namen der App."
+          }
+        }
+      }
+    },
     "In Settings, Action Button, choose Shortcut and pick it. For Back Tap, look in Accessibility, Touch.": {
       "localizations": {
         "it": {
@@ -3441,6 +3525,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wähle in Einstellungen, Aktionstaste, Kurzbefehl und dann diesen. Für Auf Rückseite tippen gehe zu Bedienungshilfen, Tippen."
+          }
+        }
+      }
+    },
+    "In the Shortcuts app open Automation, tap the plus and choose Notification.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nell’app Comandi apri Automazione, tocca il più e scegli Notifica."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En la app Atajos abre Automatización, toca el signo más y elige Notificación."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans l’app Raccourcis, ouvrez Automatisation, touchez le plus et choisissez Notification."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne in der App Kurzbefehle Automation, tippe auf das Plus und wähle Mitteilung."
           }
         }
       }
@@ -4201,6 +4313,34 @@
         }
       }
     },
+    "Message": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Messaggio"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensaje"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nachricht"
+          }
+        }
+      }
+    },
     "Middle": {
       "localizations": {
         "it": {
@@ -4957,6 +5097,34 @@
         }
       }
     },
+    "Notifications from other apps": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifiche delle altre app"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notificaciones de otras apps"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications des autres apps"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mitteilungen anderer Apps"
+          }
+        }
+      }
+    },
     "OK": {
       "localizations": {
         "it": {
@@ -5121,6 +5289,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Auf dem iPhone, ohne Verbindung. Kostenlos."
+          }
+        }
+      }
+    },
+    "One automation for each app": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un’automazione per ogni app"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una automatización por cada app"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une automatisation par app"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Automation pro App"
           }
         }
       }
@@ -7029,6 +7225,118 @@
         }
       }
     },
+    "ScreenLingo is free software under the MIT licence. It has no accounts, no advertising and no analytics.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ScreenLingo è software libero con licenza MIT. Non ha account, pubblicità né statistiche."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ScreenLingo es software libre con licencia MIT. No tiene cuentas, publicidad ni analíticas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ScreenLingo est un logiciel libre sous licence MIT. Sans compte, sans publicité et sans statistiques."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ScreenLingo ist freie Software unter der MIT-Lizenz. Ohne Konten, Werbung oder Analyse."
+          }
+        }
+      }
+    },
+    "ScreenLingo listens to both languages and recognises who is speaking. In noisy places you can choose the side yourself.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ScreenLingo ascolta entrambe le lingue e riconosce chi sta parlando. Nei posti rumorosi puoi scegliere tu il lato."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ScreenLingo escucha los dos idiomas y reconoce quién habla. En sitios ruidosos puedes elegir tú el lado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ScreenLingo écoute les deux langues et reconnaît qui parle. Dans un lieu bruyant, vous pouvez choisir le côté vous-même."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ScreenLingo hört beide Sprachen und erkennt, wer spricht. In lauter Umgebung kannst du die Seite selbst wählen."
+          }
+        }
+      }
+    },
+    "ScreenLingo may send notifications": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ScreenLingo può inviare notifiche"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ScreenLingo puede enviar notificaciones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ScreenLingo peut envoyer des notifications"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ScreenLingo darf Mitteilungen senden"
+          }
+        }
+      }
+    },
+    "ScreenLingo opens EPUB, CBZ, PDF and text files.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ScreenLingo apre file EPUB, CBZ, PDF e di testo."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ScreenLingo abre archivos EPUB, CBZ, PDF y de texto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ScreenLingo ouvre les fichiers EPUB, CBZ, PDF et texte."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ScreenLingo öffnet EPUB-, CBZ-, PDF- und Textdateien."
+          }
+        }
+      }
+    },
     "Search the texts in your images": {
       "localizations": {
         "it": {
@@ -7085,6 +7393,34 @@
         }
       }
     },
+    "See you at seven at the station, near the main entrance.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ci vediamo alle sette in stazione, vicino all’ingresso principale."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nos vemos a las siete en la estación, junto a la entrada principal."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On se retrouve à sept heures à la gare, près de l’entrée principale."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wir treffen uns um sieben am Bahnhof, beim Haupteingang."
+          }
+        }
+      }
+    },
     "Selected text": {
       "localizations": {
         "it": {
@@ -7109,6 +7445,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ausgewählter Text"
+          }
+        }
+      }
+    },
+    "Send an example": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invia un esempio"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar un ejemplo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoyer un exemple"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beispiel senden"
           }
         }
       }
@@ -7421,6 +7785,34 @@
         }
       }
     },
+    "Shown above the translation, to tell the apps apart.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appare sopra la traduzione, per distinguere le app."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aparece sobre la traducción, para distinguir las apps."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Affiché au-dessus de la traduction, pour distinguer les apps."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steht über der Übersetzung, um die Apps zu unterscheiden."
+          }
+        }
+      }
+    },
     "Shows": {
       "localizations": {
         "it": {
@@ -7445,6 +7837,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zeigt"
+          }
+        }
+      }
+    },
+    "Shows the notification of another app again, translated. Use it in an automation that runs when the app notifies.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra di nuovo la notifica di un’altra app, tradotta. Usala in un’automazione che parte quando l’app invia una notifica."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vuelve a mostrar la notificación de otra app, traducida. Úsala en una automatización que se ejecute cuando la app notifique."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Affiche à nouveau la notification d’une autre app, traduite. À utiliser dans une automatisation déclenchée par ses notifications."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigt die Mitteilung einer anderen App noch einmal, übersetzt. Für eine Automation, die bei Mitteilungen der App läuft."
           }
         }
       }
@@ -8849,6 +9269,34 @@
         }
       }
     },
+    "The translation arrives as a notification of ScreenLingo, next to the original one.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La traduzione arriva come notifica di ScreenLingo, accanto a quella originale."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La traducción llega como notificación de ScreenLingo, junto a la original."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La traduction arrive sous forme de notification de ScreenLingo, à côté de l’originale."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Übersetzung kommt als Mitteilung von ScreenLingo, neben der ursprünglichen."
+          }
+        }
+      }
+    },
     "The widest choice of languages. Needs an API key.": {
       "localizations": {
         "it": {
@@ -9241,6 +9689,34 @@
         }
       }
     },
+    "Title": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titolo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Título"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titre"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titel"
+          }
+        }
+      }
+    },
     "Tone": {
       "localizations": {
         "it": {
@@ -9349,6 +9825,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ übersetzen"
+          }
+        }
+      }
+    },
+    "Translate a notification": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traduci una notifica"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traducir una notificación"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traduire une notification"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Mitteilung übersetzen"
           }
         }
       }
@@ -9573,6 +10077,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bilder übersetzen"
+          }
+        }
+      }
+    },
+    "Translate the notification %@": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traduci la notifica %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traducir la notificación %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traduire la notification %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mitteilung %@ übersetzen"
           }
         }
       }
@@ -11057,6 +11589,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "^[%lld Begriff](inflect: true)"
+          }
+        }
+      }
+    },
+    "iOS leaves out silenced chats, hidden previews and apps locked with Face ID. A message already in your language is not repeated.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS esclude le chat silenziate, le anteprime nascoste e le app protette da Face ID. Un messaggio già nella tua lingua non viene ripetuto."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS deja fuera los chats silenciados, las vistas previas ocultas y las apps bloqueadas con Face ID. Un mensaje que ya está en tu idioma no se repite."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS exclut les discussions en sourdine, les aperçus masqués et les apps verrouillées par Face ID. Un message déjà dans votre langue n’est pas répété."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS lässt stummgeschaltete Chats, verborgene Vorschauen und mit Face ID gesperrte Apps aus. Eine Nachricht in deiner Sprache wird nicht wiederholt."
           }
         }
       }

@@ -10,8 +10,8 @@ struct ShortcutsGuide: View {
     var body: some View {
         List {
             Section {
-                step(1, "In the Shortcuts app, make a shortcut with Take Screenshot, followed by Translate an image from ScreenLingo.")
-                step(2, "In Settings, Action Button, choose Shortcut and pick it. For Back Tap, look in Accessibility, Touch.")
+                GuideStep(1, "In the Shortcuts app, make a shortcut with Take Screenshot, followed by Translate an image from ScreenLingo.")
+                GuideStep(2, "In Settings, Action Button, choose Shortcut and pick it. For Back Tap, look in Accessibility, Touch.")
                 ShortcutsLink().shortcutsLinkStyle(.automatic).listRowSeparator(.hidden)
             } header: {
                 Text("Translate any screen with one press")
@@ -19,8 +19,8 @@ struct ShortcutsGuide: View {
                 Text("The translation appears over the app you are using, without opening ScreenLingo.")
             }
             Section {
-                step(1, "Turn on ScreenLingo and allow it on all websites.")
-                step(2, "On a page, tap the page menu next to the address, then ScreenLingo.")
+                GuideStep(1, "Turn on ScreenLingo and allow it on all websites.")
+                GuideStep(2, "On a page, tap the page menu next to the address, then ScreenLingo.")
                 Button("Open the Safari settings") {
                     SFSafariSettings.openExtensionsSettings(forIdentifiers: ["app.screenlingo.ios.Safari"], completionHandler: nil)
                 }
@@ -41,12 +41,5 @@ struct ShortcutsGuide: View {
         }
         .navigationTitle("Other apps")
         .navigationBarTitleDisplayMode(.inline)
-    }
-
-    private func step(_ number: Int, _ text: LocalizedStringKey) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 14) {
-            Text(number, format: .number).font(.headline).monospacedDigit().accessibilityLabel("Step \(number)")
-            Text(text)
-        }
     }
 }

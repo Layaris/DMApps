@@ -35,6 +35,7 @@ struct SettingsView: View {
                 }
                 Section {
                     NavigationLink("Action button, Safari and other apps", value: SettingsPlace.shortcuts)
+                    NavigationLink("Notifications from other apps") { NotificationsGuide() }
                     NavigationLink("Storage") { StorageView() }
                     NavigationLink("About ScreenLingo") { AboutView() }
                 }

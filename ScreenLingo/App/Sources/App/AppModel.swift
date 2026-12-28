@@ -2,6 +2,7 @@ import Foundation
 import ScreenLingoCore
 import ScreenLingoKit
 import Observation
+import UserNotifications
 
 /// What the whole app shares: the preferences, the engines and the floating window.
 @Observable
@@ -24,6 +25,7 @@ final class AppModel {
     let images: ImageLibrary
     let transcripts: TranscriptLibrary
     let books: BookLibrary
+    @ObservationIgnored private let responder = NotificationResponder()
 
     enum Tab: String, Hashable, CaseIterable {
         case screen, images, voice, reading, text
@@ -62,6 +64,11 @@ final class AppModel {
         images = ImageLibrary()
         books = BookLibrary()
         Task { await center.start() }
+        responder.onOpen = { [weak self] text in
+            self?.tab = .text
+            self?.incoming = .text(text)
+        }
+        UNUserNotificationCenter.current().delegate = responder
     }
 
     /// Rebuilds the engines after a key was added or removed.

@@ -1,0 +1,73 @@
+import AppIntents
+import SwiftUI
+
+/// Sets up translated notifications: the permission here, the automation in Shortcuts.
+struct NotificationsGuide: View {
+    @Environment(\.openURL) private var openURL
+    @State private var isAllowed: Bool?
+
+    var body: some View {
+        List {
+            Section {
+                switch isAllowed {
+                case true?:
+                    Label("ScreenLingo may send notifications", systemImage: "checkmark")
+                    Button("Send an example", action: sendExample)
+                case false?:
+                    Button("Allow notifications", action: allow)
+                case nil: ProgressView()
+                }
+            } footer: {
+                Text("The translation arrives as a notification of ScreenLingo, next to the original one.")
+            }
+            Section {
+                GuideStep(1, "In the Shortcuts app open Automation, tap the plus and choose Notification.")
+                GuideStep(2, "Choose the app, for example WhatsApp, and Run Immediately.")
+                GuideStep(3, "Add the action Translate a notification from ScreenLingo.")
+                GuideStep(4, "In Message put the text of the notification, in Title its title. In App write the name of the app.")
+                ShortcutsLink().shortcutsLinkStyle(.automatic).listRowSeparator(.hidden)
+            } header: {
+                Text("One automation for each app")
+            } footer: {
+                Text("iOS leaves out silenced chats, hidden previews and apps locked with Face ID. A message already in your language is not repeated.")
+            }
+        }
+        .navigationTitle("Notifications from other apps")
+        .navigationBarTitleDisplayMode(.inline)
+        .task { isAllowed = await Notifications.isAllowed }
+    }
+
+    private func allow() {
+        Task {
+            isAllowed = await Notifications.askPermission()
+            // Once refused, only the Settings of the iPhone can change it.
+            if isAllowed == false, let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
+        }
+    }
+
+    private func sendExample() {
+        Task {
+            try? await Notifications.show(
+                String(localized: "See you at seven at the station, near the main entrance."),
+                of: "7時に駅の正面入口で会いましょう。", heading: "Yuki", app: "LINE"
+            )
+        }
+    }
+}
+
+struct GuideStep: View {
+    private let number: Int
+    private let text: LocalizedStringKey
+
+    init(_ number: Int, _ text: LocalizedStringKey) {
+        self.number = number
+        self.text = text
+    }
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 14) {
+            Text(number, format: .number).font(.headline).monospacedDigit().accessibilityLabel("Step \(number)")
+            Text(text)
+        }
+    }
+}
