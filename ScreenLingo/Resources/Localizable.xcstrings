@@ -1513,34 +1513,6 @@
         }
       }
     },
-    "Both take a screenshot. The first shows it over the whole screen, with the translations where the texts stand; the second lists them in a panel, over the app you are using.": {
-      "localizations": {
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Entrambi scattano uno screenshot. Il primo lo mostra a tutto schermo, con le traduzioni al posto dei testi; il secondo le elenca in un pannello, sopra l'app che stai usando."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ambos hacen una captura de pantalla. El primero la muestra a pantalla completa, con las traducciones en el lugar de los textos; el segundo las enumera en un panel, sobre la app que estás usando."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tous deux font une capture d’écran. Le premier l’affiche en plein écran, avec les traductions à la place des textes ; le second les liste dans un panneau, au-dessus de l’app que vous utilisez."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Beide machen einen Screenshot. Der erste zeigt ihn bildschirmfüllend, mit den Übersetzungen an der Stelle der Texte; der zweite listet sie in einem Fenster über der App auf, die du gerade benutzt."
-          }
-        }
-      }
-    },
     "Bottom half": {
       "localizations": {
         "it": {
@@ -1789,6 +1761,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wähle ScreenLingo als Übersetzungs-App: Übersetzen im Menü eines ausgewählten Textes öffnet sie dann in jeder App."
+          }
+        }
+      }
+    },
+    "Choose Shortcuts, then Add Shortcut.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli Comandi Rapidi, poi Aggiungi comando rapido."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige Atajos y después Añadir atajo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez Raccourcis, puis Ajouter le raccourci."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle „Kurzbefehle“ und dann „Kurzbefehl hinzufügen“."
+          }
+        }
+      }
+    },
+    "Choose Shortcuts, then Add Shortcut. Both take a screenshot: the first shows it over the whole screen, with the translations where the texts stand; the second lists them in a panel, over the app you are using.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli Comandi Rapidi, poi Aggiungi comando rapido. Entrambi scattano uno screenshot: il primo lo mostra a tutto schermo, con le traduzioni al posto dei testi; il secondo le elenca in un pannello, sopra l'app che stai usando."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige Atajos y después Añadir atajo. Ambos hacen una captura de pantalla: el primero la muestra a pantalla completa, con las traducciones en el lugar de los textos; el segundo las enumera en un panel, sobre la app que estás usando."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez Raccourcis, puis Ajouter le raccourci. Tous deux font une capture d’écran : le premier l’affiche en plein écran, avec les traductions à la place des textes ; le second les liste dans un panneau, au-dessus de l’app que vous utilisez."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle „Kurzbefehle“ und dann „Kurzbefehl hinzufügen“. Beide machen einen Screenshot: Der erste zeigt ihn bildschirmfüllend, mit den Übersetzungen an der Stelle der Texte; der zweite listet sie in einem Fenster über der App auf, die du gerade benutzt."
           }
         }
       }
@@ -2097,34 +2125,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Comic"
-          }
-        }
-      }
-    },
-    "Confirm with Add Shortcut.": {
-      "localizations": {
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conferma con Aggiungi comando rapido."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Confirma con Añadir atajo."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Confirmez avec Ajouter le raccourci."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bestätige mit „Kurzbefehl hinzufügen“."
           }
         }
       }

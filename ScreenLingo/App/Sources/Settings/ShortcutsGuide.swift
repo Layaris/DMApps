@@ -15,7 +15,7 @@ struct ShortcutsGuide: View {
                 } header: {
                     Text("Translate any screen with one press")
                 } footer: {
-                    Text("Both take a screenshot. The first shows it over the whole screen, with the translations where the texts stand; the second lists them in a panel, over the app you are using.")
+                    Text("Choose Shortcuts, then Add Shortcut. Both take a screenshot: the first shows it over the whole screen, with the translations where the texts stand; the second lists them in a panel, over the app you are using.")
                 }
             } else {
                 Section("Translate any screen with one press") {
