@@ -212,7 +212,7 @@ targets:
   InterfaceTests:
     type: bundle.ui-testing
     platform: iOS
-    sources: [Tests/ui/InterfaceTests.swift]
+    sources: [Tests/ui/InterfaceTests.swift, Tests/ui/ProbeTests.swift]
     dependencies: [{ target: ScreenLingo }]
     settings:
       base:
