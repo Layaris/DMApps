@@ -28,6 +28,8 @@ print(max(found)[-1])
 iphone=$(newest 'iPhone \d+ Pro')
 ipad=$(newest 'iPad Pro 1[13].*')
 xcrun simctl list devices | grep -E "$iphone|$ipad"
+# Started here, so that they are still there after a run and can be given another appearance.
+xcrun simctl bootstatus "$iphone" -b > /dev/null
 
 # Signed for this Mac alone, which the simulator needs for notifications and the app group.
 if ! xcodebuild build-for-testing -project ScreenLingo.xcodeproj -scheme ScreenLingo \
@@ -43,7 +45,7 @@ status=0
 run() {
   local name=$1 device=$2
   shift 2
-  xcodebuild test-without-building -xctestrun "$plan" -destination "id=$device" \
+  xcodebuild test-without-building -xctestrun "$plan" -destination "id=$device" -parallel-testing-enabled NO \
     -resultBundlePath "build/$name.xcresult" "$@" > "build/interface-$name.log" 2>&1 || status=$?
   grep -E "error:|Test Case.*(passed|failed)|TEST (SUCCEEDED|FAILED)" "build/interface-$name.log" | sort -u | head -100 || true
   xcrun xcresulttool export attachments --path "build/$name.xcresult" --output-path "build/pictures/$name" || true
@@ -51,8 +53,17 @@ run() {
 
 tests=InterfaceTests/InterfaceTests
 run iphone "$iphone" -skip-testing:$tests/testDarkMode
-xcrun simctl ui "$iphone" appearance dark
+xcrun simctl spawn "$iphone" log show --last 30m --style compact --info \
+  --predicate 'process == "ScreenLingo" AND subsystem BEGINSWITH "com.apple.UserNotifications"
+    OR process == "SpringBoard" AND eventMessage CONTAINS "app.screenlingo" AND eventMessage CONTAINS[c] "notification"' \
+  > build/interface-notifications.log 2>&1 || true
+# The service of the simulators now and then drops a connection.
+for _ in 1 2 3; do
+  xcrun simctl bootstatus "$iphone" -b > /dev/null && xcrun simctl ui "$iphone" appearance dark && break
+  sleep 10
+done
 run dark "$iphone" -only-testing:$tests/testDarkMode
 # The wider layouts, on a smaller set of screens.
+xcrun simctl shutdown "$iphone" || true
 run ipad "$ipad" -only-testing:$tests/testTabs -only-testing:$tests/testImage -only-testing:$tests/testBook
 exit $status

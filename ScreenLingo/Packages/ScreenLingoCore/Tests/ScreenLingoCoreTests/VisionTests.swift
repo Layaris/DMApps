@@ -199,6 +199,29 @@ import Testing
         #expect(bubble.spaces.allSatisfy { $0.minX > 100 && $0.maxX < 300 })
     }
 
+    @Test func paleBubblesStopTheTextToo() {
+        var canvas = Canvas(600, 300, RGB(232, 236, 241))
+        let shape = CGRect(x: 20, y: 100, width: 300, height: 80)
+        canvas.fill(shape, .white)
+        let text = CGRect(x: 44, y: 124, width: 200, height: 32)
+        for x in stride(from: 44, to: 244, by: 10) { canvas.fill(CGRect(x: x, y: 126, width: 4, height: 28), .black) }
+        let found = canvas.read {
+            SurroundingsReader($0).surroundings(of: [TextBlock(text: "明日の集合場所", frame: text, glyphSize: 32)])[0]
+        }
+        for space in found.spaces { #expect(shape.contains(space)) }
+        #expect(found.spaces.last!.minY < text.minY && found.spaces.last!.maxY > text.maxY)
+    }
+
+    @Test func coverTakesTheStrokesTheFrameCutOff() {
+        var canvas = Canvas(600, 200)
+        // The frame starts two pixels into the first stroke; a rule further below is not a stroke.
+        canvas.fill(CGRect(x: 38, y: 40, width: 5, height: 40), .black)
+        canvas.fill(CGRect(x: 30, y: 96, width: 500, height: 3), .black)
+        let title = TextBlock(text: "臨時休館のお知らせ", frame: CGRect(x: 40, y: 40, width: 300, height: 40), glyphSize: 40)
+        let cover = canvas.read { SurroundingsReader($0).surroundings(of: [title])[0].spaces[0] }
+        #expect(cover.minX < 38 && cover.maxY < 96)
+    }
+
     @Test func pictureIsShownInReadablePages() {
         let screen = CGSize(width: 1200, height: 2600)
         let texts = (0..<8).map { CGRect(x: 100, y: 200 + $0 * 280, width: 900, height: 60) }

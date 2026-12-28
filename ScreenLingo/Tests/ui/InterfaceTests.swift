@@ -93,12 +93,15 @@ final class InterfaceTests: XCTestCase {
         launch()
         app.buttons["Impostazioni"].firstMatch.tap()
         text(containing: "Notifiche delle altre app").tap()
+        sleep(1)
         keep("notifications-guide")
         let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         if app.buttons["Consenti le notifiche"].waitForExistence(timeout: 5) {
             app.buttons["Consenti le notifiche"].tap()
             let allow = home.alerts.buttons.element(boundBy: 1)
-            if allow.waitForExistence(timeout: 10) { allow.tap() }
+            let isAsked = allow.waitForExistence(timeout: 20)
+            keep("notifications-permission")
+            if isAsked { allow.tap() }
         }
         let example = app.buttons["Invia un esempio"]
         XCTAssert(example.waitForExistence(timeout: 10))

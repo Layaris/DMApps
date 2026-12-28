@@ -64,7 +64,9 @@ public struct SurroundingsReader {
         let wide = isCentered
             ? frame.insetBy(dx: -reach, dy: 0)
             : CGRect(x: frame.minX, y: frame.minY, width: row.maxX - frame.minX, height: frame.height)
-        let spaces = [cover, wide, search.heightened(wide, both: isCentered), search.heightened(row, both: isCentered)]
+        var spaces = [cover, wide, search.heightened(wide, both: isCentered), search.heightened(row, both: isCentered)]
+        // In a chat bubble the room is above as much as below.
+        if !isCentered { spaces.append(search.heightened(row, both: true)) }
         return Surroundings(colors: colors, spaces: spaces, isCentered: isCentered)
     }
 
@@ -84,14 +86,25 @@ private struct Search {
     let others: [CGRect]
     let glyphSize: CGFloat
 
-    /// The frame with a little air around it, as recognised frames cut off the ends of strokes.
+    /// The frame with a little air around it. Recognised frames cut off the ends of strokes, so
+    /// each side first moves past the ink that crosses it.
     func cover(of frame: CGRect) -> CGRect {
         let air = glyphSize * 0.14
-        let left = columns(from: frame.minX, by: -1, across: frame, atMost: air)
-        let right = columns(from: frame.maxX, by: 1, across: frame, atMost: air)
-        let up = rows(from: frame.minY, by: -1, across: frame, atMost: air)
-        let down = rows(from: frame.maxY, by: 1, across: frame, atMost: air)
-        return CGRect(x: frame.minX - left, y: frame.minY - up, width: frame.width + left + right, height: frame.height + up + down)
+        let left = pastInk { columns(from: frame.minX - $0, by: -1, across: frame, atMost: $1) }
+        let right = pastInk { columns(from: frame.maxX + $0, by: 1, across: frame, atMost: $1) }
+        let wide = CGRect(x: frame.minX - left, y: frame.minY, width: frame.width + left + right, height: frame.height)
+        let up = pastInk { rows(from: frame.minY - $0, by: -1, across: wide, atMost: $1) }
+        let down = pastInk { rows(from: frame.maxY + $0, by: 1, across: wide, atMost: $1) }
+        return CGRect(x: wide.minX, y: frame.minY - up, width: wide.width, height: frame.height + up + down)
+
+        /// Ink that goes on for longer than a stroke belongs to something else, which has to stay.
+        func pastInk(_ free: (_ start: CGFloat, _ limit: CGFloat) -> CGFloat) -> CGFloat {
+            for ink in stride(from: 0, through: (glyphSize * 0.25).rounded(.up), by: 1) {
+                let empty = free(ink, max(2, air))
+                if empty > 0 { return ink + empty }
+            }
+            return 0
+        }
     }
 
     func widened(_ frame: CGRect) -> CGRect {
@@ -124,12 +137,17 @@ private struct Search {
     /// Neighbours in a row share the gap between them, so that they cannot meet.
     private func reach(leftOf frame: CGRect) -> CGFloat {
         others.filter { overlaps($0, frame, \.minY, \.maxY) && $0.midX < frame.midX }
-            .map { max(0, (frame.minX - $0.maxX) / 2) }.min() ?? .infinity
+            .map { max(0, (frame.minX - $0.maxX) / 2) }.min() ?? max(0, frame.minX - margin(of: frame))
     }
 
     private func reach(rightOf frame: CGRect) -> CGFloat {
         others.filter { overlaps($0, frame, \.minY, \.maxY) && $0.midX >= frame.midX }
-            .map { max(0, ($0.minX - frame.maxX) / 2) }.min() ?? .infinity
+            .map { max(0, ($0.minX - frame.maxX) / 2) }.min() ?? max(0, CGFloat(image.width) - margin(of: frame) - frame.maxX)
+    }
+
+    /// The text keeps the distance from the sides of the picture that it has already.
+    private func margin(of frame: CGRect) -> CGFloat {
+        max(0, min(frame.minX, CGFloat(image.width) - frame.maxX, glyphSize))
     }
 
     private func reach(above frame: CGRect) -> CGFloat {
@@ -173,15 +191,19 @@ private struct Search {
         return distance
     }
 
-    /// One stray pixel is noise; two are the beginning of an outline.
+    /// One stray pixel is noise; two are the beginning of an outline. A pale bubble on a pale page
+    /// has no outline: there a small difference counts when a good part of the line shows it.
     private func isEmpty(from start: CGFloat, to stop: CGFloat, end: Int, pixel: (Int) -> RGB) -> Bool {
         let first = max(0, Int(start)), last = min(end - 1, Int(stop))
         guard first <= last else { return false }
-        var strays = 0
+        var strays = 0, shaded = 0, seen = 0
         for position in stride(from: first, through: last, by: max(1, (last - first) / 96)) {
-            if pixel(position).distance(to: background) > 40 { strays += 1 }
+            let difference = pixel(position).distance(to: background)
+            if difference > 40 { strays += 1 }
             if strays > 1 { return false }
+            if difference > 12 { shaded += 1 }
+            seen += 1
         }
-        return true
+        return shaded * 4 <= seen
     }
 }

@@ -89,7 +89,8 @@ public struct BlockArtist {
             // On a photograph the words need a ground of their own.
             let ground = colors.isFlat ? setting.cover : setting.cover.union(setting.frame).insetBy(dx: -setting.size * 0.14, dy: 0)
             UIColor(colors.background).withAlphaComponent(colors.isFlat ? 1 : 0.9).setFill()
-            UIBezierPath(roundedRect: ground, cornerRadius: setting.size * 0.16).fill()
+            // Round corners would leave the corners of the original.
+            UIBezierPath(roundedRect: ground, cornerRadius: colors.isFlat ? 0 : setting.size * 0.16).fill()
         }
         for (block, text, setting) in placed {
             (text as NSString).draw(

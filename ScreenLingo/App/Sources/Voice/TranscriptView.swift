@@ -218,12 +218,13 @@ private struct SummarySection: View {
     @Environment(AppModel.self) private var model
     @State private var text = ""
     @State private var isWriting = false
+    @State private var isOpen = false
 
     var body: some View {
         Section {
             if let summary = isWriting ? text : transcript.summary, !summary.isEmpty {
-                DisclosureGroup("Summary") {
-                    Text(summary).textSelection(.enabled)
+                DisclosureGroup("Summary", isExpanded: $isOpen) {
+                    MarkdownText(summary)
                     HStack(spacing: 22) {
                         CopyButton(text: summary)
                         Button("Write again", systemImage: "arrow.clockwise") { Task { await write() } }
@@ -244,6 +245,7 @@ private struct SummarySection: View {
 
     private func write() async {
         isWriting = true
+        isOpen = true
         text = ""
         defer { isWriting = false }
         do {
@@ -275,7 +277,7 @@ private struct QuestionsView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             Text(answers[index].question).font(.headline)
                             if answers[index].answer.isEmpty { ProgressView() } else {
-                                Text(answers[index].answer).textSelection(.enabled)
+                                MarkdownText(answers[index].answer)
                             }
                         }
                     }
