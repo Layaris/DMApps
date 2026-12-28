@@ -5,10 +5,11 @@ jobs:
   probe:
     runs-on: xcode-27
     timeout-minutes: 110
-    strategy: { fail-fast: false, matrix: { part: [phone, notify] } }
+    strategy: { fail-fast: false, matrix: { part: [live], copy: [a, b] } }
     steps:
       - uses: actions/checkout@v5
       - name: App
+        timeout-minutes: 70
         run: |
           sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"
           if [ ${{ matrix.part }} = live ]; then
@@ -23,7 +24,7 @@ jobs:
           sed -i '' "s/^ipad=.*/echo \"\$iphone\" > build\/iphone; ipad=\$(newest 'iPad mini.*' || newest 'iPad.*'); echo \"\$ipad\" > build\/ipad/" Scripts/test-interface.sh
           Scripts/test-interface.sh || true; grep PROBE build/interface-iphone.log || true
           if [ ${{ matrix.part }} = pad ]; then ../probe/demo.sh "$(cat build/ipad)" live=testLive picture=testLivePicture
-          elif [ ${{ matrix.part }} = live ]; then ../probe/demo.sh "$(cat build/iphone)" live=testLive picture=testLivePicture
+          elif [ ${{ matrix.part }} = live ]; then ../probe/demo.sh "$(cat build/iphone)" live=testLive
           else
             node Tests/ui/server.js > /dev/null 2>&1 & server=$!
             step() { xcodebuild test-without-building -xctestrun build/derived-tests/Build/Products/*.xctestrun -destination "id=$(cat build/iphone)" -parallel-testing-enabled NO \
@@ -37,4 +38,4 @@ jobs:
           fi
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "pictures-${{ matrix.part }}", path: "ScreenLingo/build/pictures\nScreenLingo/build/video" }
+        with: { name: "pictures-${{ matrix.part }}-${{ matrix.copy }}", path: "ScreenLingo/build/pictures\nScreenLingo/build/video" }
