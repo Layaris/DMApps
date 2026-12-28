@@ -159,7 +159,7 @@ actor ScreenReader {
 
     /// Texts copied to the clipboard go the same way as texts read from the screen.
     func show(_ text: String) async {
-        let blocks = text.split(whereSeparator: \.isNewline).enumerated().map { index, line in
+        let blocks = text.split { $0.isNewline }.enumerated().map { index, line in
             TextBlock(
                 id: index, text: String(line), frame: CGRect(x: 0, y: index * 40, width: 400, height: 30), glyphSize: 30
             )

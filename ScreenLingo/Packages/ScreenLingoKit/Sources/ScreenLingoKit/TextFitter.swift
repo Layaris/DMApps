@@ -40,7 +40,8 @@ public struct TextFitter {
     /// The largest size between the limits at which the text fits; the smaller limit when none does.
     public func size(for text: String, in space: CGSize, from smallest: CGFloat, to largest: CGFloat) -> CGFloat {
         guard largest > smallest else { return smallest }
-        let longestWord = text.split(whereSeparator: \.isWhitespace).max { $0.count < $1.count }.map(String.init)
+        let words: [Substring] = text.split { $0.isWhitespace }
+        let longestWord = words.max { $0.count < $1.count }.map { String($0) }
         func fits(_ size: CGFloat) -> Bool {
             guard height(of: text, width: space.width, size: size) <= space.height else { return false }
             // A word broken in the middle reads worse than a smaller word. Scripts without spaces
