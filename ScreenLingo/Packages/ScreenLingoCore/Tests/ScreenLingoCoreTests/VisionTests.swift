@@ -47,6 +47,13 @@ import Testing
         #expect(blocks.count == 3)
     }
 
+    @Test func pricesStayApart() {
+        let blocks = BlockAssembler().blocks(from: [
+            line("1,250円", 300, 100, 60, 20), line("1,480円", 300, 114, 60, 20), line("20:30", 300, 128, 50, 20),
+        ])
+        #expect(blocks.map(\.text) == ["1,250円", "1,480円", "20:30"])
+    }
+
     @Test func titleAndBodyStayApart() {
         let blocks = BlockAssembler().blocks(from: [
             line("Breaking news", 20, 60, 260, 34),

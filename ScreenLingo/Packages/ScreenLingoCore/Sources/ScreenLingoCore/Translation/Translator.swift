@@ -121,14 +121,14 @@ public actor Translator {
             await use(final, for: request, stage: .final, isLastResort: false, gate.report)
             request.segments.removeAll { gate.isFinished($0.id) }
             guard !request.segments.isEmpty, !Task.isCancelled else { return }
-            await use(draft, for: request, stage: .draft, isLastResort: false, gate.report)
+            await use(draft, for: request, stage: .draft, isLastResort: false, gate.reportDraft)
             if !gate.hasTexts, let failure = gate.failure { report(.failure(failure, isFatal: true)) }
             return
         }
         let work = request
         await withTaskGroup(of: Void.self) { group in
             group.addTask {
-                await self.use(draft, for: work, stage: .draft, isLastResort: false, gate.report)
+                await self.use(draft, for: work, stage: .draft, isLastResort: false, gate.reportDraft)
             }
             group.addTask {
                 await self.use(final, for: work, stage: .final, isLastResort: false, gate.report)
@@ -228,6 +228,12 @@ private final class StageGate: @unchecked Sendable {
     func isFinished(_ id: Int) -> Bool { lock.withLock { finished.contains(id) } }
     var hasTexts: Bool { lock.withLock { received } }
     var failure: TranslationFailure? { lock.withLock { storedFailure } }
+
+    /// A draft that fails is nobody's business while the final version may still come.
+    @Sendable func reportDraft(_ event: TranslationEvent) {
+        guard case .failure(let failure, _) = event else { return report(event) }
+        lock.withLock { storedFailure = storedFailure ?? failure }
+    }
 
     @Sendable func report(_ event: TranslationEvent) {
         let passed: TranslationEvent? = lock.withLock {
