@@ -56,9 +56,15 @@ final class ProbeTests: XCTestCase {
     @MainActor func test2Notifications() {
         share("Notifications from other apps", "Translate notifications", "notify")
         look("Translate notifications", "notify-look")
-        shortcuts.buttons["Expand"].firstMatch.tap(); sleep(3); keep("notify-expanded", shortcuts)
-        shortcuts.staticTexts["Automation is turned off"].firstMatch.tap(); sleep(4); keep("notify-off", shortcuts)
-        shortcuts.buttons["_array_add_"].firstMatch.tap(); sleep(6); keep("notify-plus", shortcuts)
+        let off = shortcuts.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Automation is turned off")).firstMatch
+        off.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(5); keep("notify-off", shortcuts)
+        for label in ["Turn On", "Turn On Automation", "Enable", "Allow", "Always Allow", "Continue", "Done"] {
+            for app in [home, shortcuts] { let button = app.buttons[label].firstMatch; if button.exists, button.isHittable { print("PROBE turn on \(label)"); button.tap(); sleep(4); break } }
+        }
+        keep("notify-on", shortcuts)
+        let plus = shortcuts.descendants(matching: .any)["_array_add_"].firstMatch
+        if plus.exists { plus.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(8) }
+        keep("notify-plus", shortcuts)
     }
     @MainActor func test3Action() {
         let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences"); settings.terminate(); settings.launch()
