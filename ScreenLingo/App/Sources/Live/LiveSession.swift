@@ -31,6 +31,7 @@ final class LiveSession {
     @ObservationIgnored private let capture = ScreenCapture()
     @ObservationIgnored private var preferences: Preferences
     @ObservationIgnored private var reader: ScreenReader?
+    @ObservationIgnored private var starting: Task<Void, Never>?
     @ObservationIgnored private var reading: Task<Void, Never>?
     @ObservationIgnored private var clipboard: Task<Void, Never>?
     @ObservationIgnored private var server: LocalServer?
@@ -59,16 +60,23 @@ final class LiveSession {
             problem = String(localized: "This device cannot show a window above other apps.")
             return
         }
-        do {
-            try window.prepare()
-        } catch {
-            problem = error.localizedDescription
-            return
-        }
         window.onClose = { [weak self] in self?.stop() }
         window.onPause = { [weak self] in self?.setPaused($0) }
         window.onFailure = { [weak self] in self?.problem = $0 }
         phase = .starting
+        starting = Task { await prepare() }
+    }
+
+    private func prepare() async {
+        do {
+            try await window.prepare()
+        } catch {
+            // Stopped meanwhile: another start may already be on its way.
+            guard !Task.isCancelled else { return }
+            phase = .idle
+            problem = error.localizedDescription
+            return
+        }
         if preferences.live.scope == .clipboard {
             begin()
             watchClipboard()
@@ -83,6 +91,7 @@ final class LiveSession {
     func stop() {
         guard phase != .idle else { return }
         phase = .idle
+        starting?.cancel()
         reading?.cancel()
         clipboard?.cancel()
         reader = nil

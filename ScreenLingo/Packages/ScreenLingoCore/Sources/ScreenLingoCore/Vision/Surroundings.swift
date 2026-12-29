@@ -37,12 +37,12 @@ public struct SurroundingsReader {
 
     public func surroundings(of blocks: [TextBlock]) -> [Surroundings] {
         blocks.indices.map { index in
-            let others = blocks.indices.filter { $0 != index }.map { blocks[$0].frame }
+            let others = blocks.indices.filter { $0 != index }.map { blocks[$0] }
             return surroundings(of: blocks[index], among: others)
         }
     }
 
-    private func surroundings(of block: TextBlock, among others: [CGRect]) -> Surroundings {
+    private func surroundings(of block: TextBlock, among others: [TextBlock]) -> Surroundings {
         let colors = sampler.colors(of: block.frame)
         let frame = block.frame.intersection(image.bounds)
         guard !frame.isNull, frame.width >= 2, frame.height >= 2 else {
@@ -51,16 +51,21 @@ public struct SurroundingsReader {
         guard colors.isFlat else {
             return Surroundings(colors: colors, spaces: block.direction == .vertical ? [frame, lyingDown(block, frame)] : [frame])
         }
-        let search = Search(image: image, background: colors.background, others: others, glyphSize: block.glyphSize)
+        let search = Search(
+            image: image, background: colors.background, others: others, glyphSize: block.glyphSize, isFigure: block.isFigure
+        )
         let cover = search.cover(of: frame)
         if block.direction == .vertical {
             return Surroundings(colors: colors, spaces: [cover] + search.bands(of: frame), isCentered: true)
         }
 
-        let row = search.widened(frame)
+        // From the cover on: the frame may end within a stroke, which would be in the way.
+        let row = search.widened(CGRect(x: cover.minX, y: frame.minY, width: cover.width, height: frame.height))
         let left = frame.minX - row.minX, right = row.maxX - frame.maxX
-        let isCentered = block.isCentered || block.lineCount == 1 && abs(left - right) <= block.glyphSize * 0.5
         let reach = min(left, right)
+        // Without room on either side there is no middle to stand in.
+        let isAmid = reach > block.glyphSize * 0.3 && abs(left - right) <= block.glyphSize * 0.5
+        let isCentered = block.isCentered || block.lineCount == 1 && isAmid
         let wide = isCentered
             ? frame.insetBy(dx: -reach, dy: 0)
             : CGRect(x: frame.minX, y: frame.minY, width: row.maxX - frame.minX, height: frame.height)
@@ -83,8 +88,9 @@ public struct SurroundingsReader {
 private struct Search {
     let image: PixelView
     let background: RGB
-    let others: [CGRect]
+    let others: [TextBlock]
     let glyphSize: CGFloat
+    let isFigure: Bool
 
     /// The frame with a little air around it. Recognised frames cut off the ends of strokes, so
     /// each side first moves past the ink that crosses it.
@@ -134,15 +140,22 @@ private struct Search {
 
     // MARK: Limits
 
-    /// Neighbours in a row share the gap between them, so that they cannot meet.
+    /// Neighbours in a row share the gap between them, so that they cannot meet. A figure next to
+    /// a text needs little of it.
+    private func share(of gap: CGFloat, between frame: CGRect, and other: TextBlock) -> CGFloat {
+        let half = max(0, gap / 2)
+        if isFigure == other.isFigure { return half }
+        return isFigure ? min(half, frame.width * 0.6) : max(half, gap - other.frame.width * 0.6)
+    }
+
     private func reach(leftOf frame: CGRect) -> CGFloat {
-        others.filter { overlaps($0, frame, \.minY, \.maxY) && $0.midX < frame.midX }
-            .map { max(0, (frame.minX - $0.maxX) / 2) }.min() ?? max(0, frame.minX - margin(of: frame))
+        others.filter { overlaps($0.frame, frame, \.minY, \.maxY) && $0.frame.midX < frame.midX }
+            .map { share(of: frame.minX - $0.frame.maxX, between: frame, and: $0) }.min() ?? max(0, frame.minX - margin(of: frame))
     }
 
     private func reach(rightOf frame: CGRect) -> CGFloat {
-        others.filter { overlaps($0, frame, \.minY, \.maxY) && $0.midX >= frame.midX }
-            .map { max(0, ($0.minX - frame.maxX) / 2) }.min() ?? max(0, CGFloat(image.width) - margin(of: frame) - frame.maxX)
+        others.filter { overlaps($0.frame, frame, \.minY, \.maxY) && $0.frame.midX >= frame.midX }
+            .map { share(of: $0.frame.minX - frame.maxX, between: frame, and: $0) }.min() ?? max(0, CGFloat(image.width) - margin(of: frame) - frame.maxX)
     }
 
     /// The text keeps the distance from the sides of the picture that it has already.
@@ -151,12 +164,12 @@ private struct Search {
     }
 
     private func reach(above frame: CGRect) -> CGFloat {
-        others.filter { overlaps($0, frame, \.minX, \.maxX) && $0.midY < frame.midY }
+        others.map(\.frame).filter { overlaps($0, frame, \.minX, \.maxX) && $0.midY < frame.midY }
             .map { max(0, (frame.minY - $0.maxY) / 2) }.min() ?? .infinity
     }
 
     private func reach(below frame: CGRect) -> CGFloat {
-        others.filter { overlaps($0, frame, \.minX, \.maxX) && $0.midY >= frame.midY }
+        others.map(\.frame).filter { overlaps($0, frame, \.minX, \.maxX) && $0.midY >= frame.midY }
             .map { max(0, ($0.minY - frame.maxY) / 2) }.min() ?? .infinity
     }
 

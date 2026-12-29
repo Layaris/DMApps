@@ -414,14 +414,14 @@ final class RecordingPlayer {
 
     func play(from start: TimeInterval) {
         guard let player else { return }
-        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
-        try? AVAudioSession.sharedInstance().setActive(true)
         player.currentTime = start
         player.rate = rate
-        player.play()
         isPlaying = true
         clock?.cancel()
         clock = Task { [weak self] in
+            try? await AudioUse.playing.begin()
+            guard !Task.isCancelled else { return }
+            self?.player?.play()
             while !Task.isCancelled {
                 guard let self, let player = self.player else { return }
                 time = player.currentTime

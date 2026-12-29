@@ -1798,7 +1798,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scegli Comandi Rapidi, poi Aggiungi comando rapido. Entrambi scattano uno screenshot: il primo lo mostra a tutto schermo, con le traduzioni al posto dei testi; il secondo le elenca in un pannello, sopra l'app che stai usando."
+            "value": "Scegli Comandi Rapidi, poi Aggiungi comando rapido. Entrambi scattano uno screenshot: il primo lo mostra a tutto schermo, con le traduzioni al posto dei testi; il secondo le elenca in un pannello, sopra l’app che stai usando."
           }
         },
         "es": {
@@ -1877,30 +1877,30 @@
         }
       }
     },
-    "Choose the app, for example WhatsApp, and Run Immediately.": {
+    "Choose the app, for example WhatsApp.": {
       "localizations": {
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scegli l’app, per esempio WhatsApp, ed Esegui subito."
+            "value": "Scegli l’app, per esempio WhatsApp."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elige la app, por ejemplo WhatsApp, y Ejecutar inmediatamente."
+            "value": "Elige la app, por ejemplo WhatsApp."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choisissez l’app, par exemple WhatsApp, puis Exécuter immédiatement."
+            "value": "Choisissez l’app, par exemple WhatsApp."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wähle die App, zum Beispiel WhatsApp, und Sofort ausführen."
+            "value": "Wähle die App, zum Beispiel WhatsApp."
           }
         }
       }
@@ -3641,6 +3641,34 @@
         }
       }
     },
+    "Go back to the start of Shortcuts, open Automation and turn the switch on: iOS lets only you do it.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Torna alla pagina iniziale di Comandi Rapidi, apri Automazione e attiva l’interruttore: iOS permette di farlo solo a te."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vuelve al inicio de Atajos, abre Automatización y activa el interruptor: iOS solo te permite hacerlo a ti."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revenez au début de Raccourcis, ouvrez Automatisation et activez l’interrupteur : iOS ne laisse que vous le faire."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geh zurück zum Anfang von Kurzbefehle, öffne Automation und schalte den Schalter ein: Das kannst unter iOS nur du selbst."
+          }
+        }
+      }
+    },
     "High contrast": {
       "localizations": {
         "it": {
@@ -3837,30 +3865,30 @@
         }
       }
     },
-    "In the Shortcuts app open Automation, tap the plus and choose Notification.": {
+    "In the Shortcuts app tap the plus and Edit, then choose Automation and Notification.": {
       "localizations": {
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nell’app Comandi Rapidi apri Automazione, tocca il più e scegli Notifica."
+            "value": "In Comandi Rapidi tocca il più e Modifica, poi scegli Automazione e Notifica."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "En la app Atajos abre Automatización, toca el signo más y elige Notificación."
+            "value": "En Atajos toca el signo más y Editar, y luego elige Automatización y Notificación."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dans l’app Raccourcis, ouvrez Automatisation, touchez le plus et choisissez Notification."
+            "value": "Dans Raccourcis, touchez le plus et Modifier, puis choisissez Automatisation et Notification."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffne in der App Kurzbefehle Automation, tippe auf das Plus und wähle Mitteilung."
+            "value": "Tippe in Kurzbefehle auf das Plus und auf Bearbeiten, dann wähle Automation und Mitteilung."
           }
         }
       }
@@ -3870,7 +3898,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nell'app Comandi Rapidi crea un comando con Scatta istantanea schermo, seguito da Traduci uno screenshot sul posto di ScreenLingo."
+            "value": "Nell’app Comandi Rapidi crea un comando con Scatta istantanea schermo, seguito da Traduci uno screenshot sul posto di ScreenLingo."
           }
         },
         "es": {
@@ -9409,34 +9437,6 @@
         }
       }
     },
-    "Tap Automation is turned off and turn it on: iOS lets only you do it.": {
-      "localizations": {
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tocca l'avviso che l'automazione è disattivata e attivala: iOS permette di farlo solo a te."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toca el aviso de que la automatización está desactivada y actívala: iOS solo te permite hacerlo a ti."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Touchez l’avis indiquant que l’automatisation est désactivée et activez-la : iOS ne laisse que vous le faire."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tippe auf den Hinweis, dass die Automation deaktiviert ist, und schalte sie ein: Das kannst unter iOS nur du selbst."
-          }
-        }
-      }
-    },
     "Tap a word to see what it means here.": {
       "localizations": {
         "it": {
@@ -9582,7 +9582,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'automazione"
+            "value": "L’automazione"
           }
         },
         "es": {
@@ -9661,58 +9661,58 @@
         }
       }
     },
-    "The engine has a problem. Trying again.": {
+    "The engine has a problem.": {
       "localizations": {
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il motore ha un problema. Riprovo."
+            "value": "Il motore ha un problema."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El motor tiene un problema. Reintentando."
+            "value": "El motor tiene un problema."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le moteur a un problème. Nouvel essai."
+            "value": "Le moteur a un problème."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Dienst hat ein Problem. Neuer Versuch."
+            "value": "Der Dienst hat ein Problem."
           }
         }
       }
     },
-    "The engine is taking too long to answer. Trying again.": {
+    "The engine is taking too long to answer.": {
       "localizations": {
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il motore ci mette troppo a rispondere. Riprovo."
+            "value": "Il motore ci mette troppo a rispondere."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El motor tarda demasiado en responder. Reintentando."
+            "value": "El motor tarda demasiado en responder."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le moteur met trop de temps à répondre. Nouvel essai."
+            "value": "Le moteur met trop de temps à répondre."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Dienst braucht zu lange für eine Antwort. Neuer Versuch."
+            "value": "Der Dienst braucht zu lange für eine Antwort."
           }
         }
       }
@@ -9997,30 +9997,30 @@
         }
       }
     },
-    "The provider asks to slow down. Trying again shortly.": {
+    "The provider asks to slow down.": {
       "localizations": {
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il fornitore chiede di rallentare. Riprovo tra poco."
+            "value": "Il fornitore chiede di rallentare."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El proveedor pide ir más despacio. Reintentando en breve."
+            "value": "El proveedor pide ir más despacio."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le fournisseur demande de ralentir. Nouvel essai dans un instant."
+            "value": "Le fournisseur demande de ralentir."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Anbieter bittet um weniger Anfragen. Gleich folgt ein neuer Versuch."
+            "value": "Der Anbieter bittet um weniger Anfragen."
           }
         }
       }

@@ -173,12 +173,12 @@ final class VoiceSession {
             case .captions, .conversation:
                 let microphone = Microphone()
                 self.microphone = microphone
-                try microphone.start(
+                try await microphone.start(
                     into: pipeline, input: preferences.voice.microphone,
                     cancelsEcho: mode == .conversation && preferences.voice.readsAloud
                 )
                 didStart()
-            case .phone: try captureAudio(into: pipeline)
+            case .phone: try await captureAudio(into: pipeline)
             case .file(let url):
                 didStart()
                 let isScoped = url.startAccessingSecurityScopedResource()
@@ -213,12 +213,12 @@ final class VoiceSession {
     private func didStart() {
         phase = .listening
         startActivity()
-        Task {
+        tasks.append(Task {
             if let style = windowStyle { await window.painter.setStyle(style) }
-            if mode == .phone { try? window.prepare() }
+            if mode == .phone { try? await window.prepare() }
             await showInWindow()
             if mode == .phone { await window.open() }
-        }
+        })
         window.onClose = { [weak self] in if self?.mode == .phone { self?.stop() } }
         window.onPause = { [weak self] in self?.setPaused($0) }
         window.onFailure = { [weak self] in self?.problem = $0 }
@@ -231,9 +231,9 @@ final class VoiceSession {
         })
     }
 
-    private func captureAudio(into pipeline: AudioPipeline) throws {
+    private func captureAudio(into pipeline: AudioPipeline) async throws {
         guard ScreenCapture.isSupported else { throw SpeechListener.ListeningError.unavailable }
-        try window.prepare()
+        try await window.prepare()
         let capture = ScreenCapture()
         self.capture = capture
         capture.onAudio = { pipeline.take($0) }

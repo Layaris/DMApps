@@ -48,6 +48,8 @@ run() {
   xcodebuild test-without-building -xctestrun "$plan" -destination "id=$device" -parallel-testing-enabled NO \
     -resultBundlePath "build/$name.xcresult" "$@" > "build/interface-$name.log" 2>&1 || status=$?
   grep -E "error:|Test Case.*(passed|failed)|TEST (SUCCEEDED|FAILED)" "build/interface-$name.log" | sort -u | head -100 || true
+  # What iOS says about a call that keeps the main thread waiting: on a busy iPhone the app stands still.
+  if grep "can lead to UI unresponsiveness" "build/interface-$name.log" | sort -u; then status=1; fi
   xcrun xcresulttool export attachments --path "build/$name.xcresult" --output-path "build/pictures/$name" || true
 }
 

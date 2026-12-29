@@ -40,13 +40,9 @@ final class FloatingWindow: NSObject {
     }
 
     /// Gets the window ready, so that it opens at once or by itself when the user leaves the app.
-    func prepare() throws {
-        // Mixing lets the video or song in the other app go on.
-        let audio = AVAudioSession.sharedInstance()
-        if audio.category != .playAndRecord {
-            try audio.setCategory(.playback, mode: .moviePlayback, options: .mixWithOthers)
-        }
-        try audio.setActive(true)
+    func prepare() async throws {
+        try await AudioUse.window.begin()
+        try Task.checkCancellation()
         isPaused = false
         if controller == nil, AVPictureInPictureController.isPictureInPictureSupported() {
             let controller = AVPictureInPictureController(
@@ -66,6 +62,7 @@ final class FloatingWindow: NSObject {
             await painter.repaint()
             try? await Task.sleep(for: .milliseconds(100))
         }
+        guard !Task.isCancelled else { return }
         controller.startPictureInPicture()
     }
 

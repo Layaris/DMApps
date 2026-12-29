@@ -34,6 +34,8 @@ final class InterfaceTests: XCTestCase {
         // On iPad the tabs stand at the top and are not a tab bar.
         let bar = app.tabBars.firstMatch
         let button = (bar.waitForExistence(timeout: 5) ? bar.buttons[name] : app.buttons[name]).firstMatch
+        // The bar shrinks to one button when a page is scrolled, and opens again on a tap.
+        if !button.waitForExistence(timeout: 5), bar.exists { bar.buttons.firstMatch.tap() }
         XCTAssert(button.waitForExistence(timeout: 10), "No tab \(name)")
         button.tap()
     }
@@ -105,7 +107,8 @@ final class InterfaceTests: XCTestCase {
         let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
         XCUIDevice.shared.system.open(URL(string: "http://localhost:8099/pages/market")!)
         XCTAssert(safari.wait(for: .runningForeground, timeout: 30))
-        sleep(6)
+        XCTAssert(safari.webViews.staticTexts.firstMatch.waitForExistence(timeout: 120), "Safari did not load the page")
+        sleep(3)
         try capture(for: 0)
 
         app.launchEnvironment["SIMULATED_SCREEN"] = screen.path(percentEncoded: false)
@@ -190,6 +193,12 @@ final class InterfaceTests: XCTestCase {
         keep("menu-order")
     }
 
+    @MainActor func testPriceList() {
+        launch()
+        open("diner.png")
+        expect("Limonata frizzante", "prices", timeout: 60)
+    }
+
     @MainActor func testKeyPoints() {
         launch()
         open("notice.png")
@@ -201,7 +210,8 @@ final class InterfaceTests: XCTestCase {
     @MainActor func testBook() {
         launch()
         open("Harbour.txt")
-        expect("Il porto era silenzioso.", "novel")
+        // The first test of a fresh simulator: the first request may run out of time and be repeated.
+        expect("Il porto era silenzioso.", "novel", timeout: 90)
     }
 
     @MainActor func testComic() {

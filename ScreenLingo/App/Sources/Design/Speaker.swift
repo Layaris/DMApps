@@ -15,6 +15,7 @@ final class Speaker: NSObject {
     /// 1 is the regular speed.
     @ObservationIgnored var rate: Float = 1
     @ObservationIgnored private let synthesizer = AVSpeechSynthesizer()
+    @ObservationIgnored private var starting: Task<Void, Never>?
     @ObservationIgnored private var completion: (() -> Void)?
     @ObservationIgnored private var waiting: [(text: String, language: Language, completion: () -> Void)] = []
 
@@ -32,18 +33,15 @@ final class Speaker: NSObject {
         let waiting = waiting
         stop()
         self.waiting = waiting
-        let audio = AVAudioSession.sharedInstance()
-        // While captions are listening the session is already set up for speaking and recording.
-        if audio.category != .playAndRecord {
-            try? audio.setCategory(.playback, mode: .spokenAudio, options: .duckOthers)
-        }
-        try? audio.setActive(true)
         let utterance = AVSpeechUtterance(string: text)
         utterance.voice = Self.voice(for: language)
         utterance.rate = AVSpeechUtteranceDefaultSpeechRate * rate
         current = text
         self.completion = completion
-        synthesizer.speak(utterance)
+        starting = Task {
+            try? await AudioUse.reading.begin()
+            if !Task.isCancelled { synthesizer.speak(utterance) }
+        }
     }
 
     /// Reads a text after the ones before it. Used for conversations, where nothing may be skipped.
@@ -61,6 +59,7 @@ final class Speaker: NSObject {
     }
 
     func stop() {
+        starting?.cancel()
         waiting = []
         completion = nil
         current = nil
