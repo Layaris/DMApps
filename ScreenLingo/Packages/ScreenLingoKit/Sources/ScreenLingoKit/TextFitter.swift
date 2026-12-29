@@ -110,8 +110,8 @@ public struct BlockArtist {
         var cover: CGRect
     }
 
-    /// Takes the closest place where the translation is about as large as the original, or else
-    /// the one where it is largest.
+    /// Takes the closest place where the translation is as large as the original, or else the one
+    /// where it is largest. Settling for a little less would show next to a row that did not have to.
     private func setting(of text: String, for block: TranslatedBlock, scale: CGFloat, origin: CGPoint) -> Setting {
         func placed(_ rect: CGRect) -> CGRect {
             CGRect(
@@ -123,12 +123,13 @@ public struct BlockArtist {
         let fitter = TextFitter(weight: .medium, alignment: isCentered ? .center : .natural, lineSpacing: 1)
         let original = placed(block.frame), typeSize = (block.typeSize ?? block.glyphSize) * scale
         let spaces = block.surroundings.spaces.map(placed)
+        let full = max(8, typeSize * 1.05)
         var space = spaces.first ?? original, size: CGFloat = 0
         for candidate in spaces {
-            let largest = fitter.size(for: text, in: candidate.size, from: max(6, typeSize * 0.35), to: max(8, typeSize * 1.05))
+            let largest = fitter.size(for: text, in: candidate.size, from: max(6, typeSize * 0.35), to: full)
             guard largest > size + 0.5 else { continue }
             (space, size) = (candidate, largest)
-            if size >= typeSize * 0.92 { break }
+            if size >= full * 0.98 { break }
         }
 
         let extent = fitter.extent(of: text, width: space.width, size: size)

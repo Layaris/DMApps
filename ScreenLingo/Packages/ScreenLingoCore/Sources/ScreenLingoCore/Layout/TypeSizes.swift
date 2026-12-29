@@ -31,7 +31,8 @@ public struct TypeSizes {
     private static func size(of block: TextBlock) -> CGFloat {
         let width = block.lineFrames.reduce(0) { $0 + $1.width }
         guard block.direction == .horizontal, let square = square(of: block.text, width: width) else { return block.glyphSize }
-        return min(block.glyphSize, max(block.glyphSize * 0.6, square))
+        // A line of kana alone is lower than one with Chinese characters of the same size.
+        return min(block.glyphSize * 1.2, max(block.glyphSize * 0.6, square))
     }
 
     /// Whether two lines are set in sizes too far apart for one paragraph, as far as their

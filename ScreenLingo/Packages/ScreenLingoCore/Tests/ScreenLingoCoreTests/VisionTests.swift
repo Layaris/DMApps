@@ -217,9 +217,10 @@ import Testing
         }
         let sizes = TypeSizes.sizes(of: [
             row("本日の定食", 290, 70, y: 0), row("焼き魚定食", 236, 56, y: 100), row("海老フライ定食", 331, 60, y: 200),
-            row("刺身の盛り合わせ", 378, 66, y: 300), row("ラストオーダーは20時30分です。", 690, 62, y: 400), row("OK", 60, 50, y: 500),
+            row("刺身の盛り合わせ", 378, 66, y: 300), row("ラストオーダーは20時30分です。", 690, 62, y: 400), row("レモンソーダ", 290, 41, y: 500),
+            row("OK", 60, 50, y: 600),
         ])
-        #expect(Set(sizes[1...5]).count == 1 && abs(sizes[1] - 48) < 2)
+        #expect(Set(sizes[1...6]).count == 1 && abs(sizes[1] - 48) < 2)
         #expect(sizes[0] > 55)
     }
 
