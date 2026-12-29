@@ -12,15 +12,12 @@ final class Microphone {
     ///   - input: the microphone to use, if it is connected.
     ///   - cancelsEcho: takes the iPhone's own voice out of what it hears, for conversations read
     ///     aloud through the loudspeaker.
-    func start(into pipeline: AudioPipeline, input: String?, cancelsEcho: Bool) throws {
+    func start(into pipeline: AudioPipeline, input: String?, cancelsEcho: Bool) async throws {
         self.pipeline = pipeline
         self.cancelsEcho = cancelsEcho
+        try await AudioUse.listening(cancelsEcho: cancelsEcho).begin()
+        try Task.checkCancellation()
         let audio = AVAudioSession.sharedInstance()
-        try audio.setCategory(
-            .playAndRecord, mode: cancelsEcho ? .voiceChat : .default,
-            options: [.mixWithOthers, .defaultToSpeaker, .allowBluetoothHFP, .allowBluetoothA2DP]
-        )
-        try audio.setActive(true)
         if let port = audio.availableInputs?.first(where: { $0.uid == input }) { try? audio.setPreferredInput(port) }
         try run()
         // Plugging in headphones stops the engine and may change the format.
