@@ -58,40 +58,34 @@ final class ProbeTests: XCTestCase {
         XCTAssert(add.waitForExistence(timeout: 240)); keep("\(name)-add"); add.tap(); sleep(10); keep("\(name)-added", shortcuts)
     }
     @MainActor func test1Screen() { share("Action button", "Translate the whole screen", "screen") }
-    @MainActor func test6Notifications() {
-        share("Notifications from other apps", "Translate notifications", "notify")
-        look("Translate notifications", "notify-look")
-        let expand = shortcuts.buttons.matching(NSPredicate(format: "label == %@", "Expand")).element(boundBy: 0)
-        XCTAssert(expand.waitForExistence(timeout: 60)); print("PROBE arrow \(expand.frame) hittable \(expand.isHittable)")
-        if expand.isHittable { expand.tap() } else {
-            // The arrow is drawn inside a line of text: it sits right after the plus.
-            shortcuts.descendants(matching: .any)["_array_add_"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5)).withOffset(CGVector(dx: 22, dy: 0)).tap()
-        }
-        sleep(10); keep("notify-open", shortcuts)
-        for one in shortcuts.switches.allElementsBoundByIndex { print("PROBE switch \(one.label) = \(one.value ?? "")") }
-        let on = shortcuts.switches.matching(NSPredicate(format: "label CONTAINS[c] %@ OR label CONTAINS[c] %@", "automation", "enabled")).firstMatch
-        if on.exists {
-            on.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap(); sleep(8); keep("notify-on", shortcuts); answer("on", ["Turn On", "Enable", "Continue", "Allow", "Always Allow", "Done"]); sleep(4)
-            for one in shortcuts.switches.allElementsBoundByIndex { print("PROBE then \(one.label) = \(one.value ?? "")") }
-        }
-        keep("notify-after", shortcuts)
-        let off = shortcuts.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Automation is turned off")).firstMatch
-        print("PROBE still off \(off.exists)")
-    }
-    /// Where an automation is made from nothing.
-    @MainActor func test7ByHand() {
-        shortcuts.terminate(); shortcuts.launch(); sleep(6); keep("hand-list", shortcuts)
+    @MainActor func test6Notifications() { share("Notifications from other apps", "Translate notifications", "notify") }
+    @MainActor private func openLibrary() {
+        shortcuts.terminate(); shortcuts.launch(); sleep(6)
         let back = shortcuts.buttons["BackButton"].firstMatch
         if back.exists, back.isHittable { back.tap(); sleep(6) }
-        keep("hand-home", shortcuts)
-        let page = shortcuts.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Automation")).firstMatch
-        if page.exists { page.tap(); sleep(6); keep("hand-automations", shortcuts) } else { print("PROBE no Automation page") }
-        let plus = shortcuts.buttons.matching(NSPredicate(format: "label IN %@", ["Create Shortcut", "Add", "New Shortcut", "New Automation", "Create Automation", "plus"])).firstMatch
-        if plus.exists { plus.tap(); sleep(10); keep("hand-new", shortcuts) } else { print("PROBE no plus") }
-        let editor = shortcuts.buttons.matching(NSPredicate(format: "label IN %@", ["Edit", "Editor"])).firstMatch
-        if editor.exists, editor.isHittable { editor.tap(); sleep(6); keep("hand-editor", shortcuts) }
-        let kind = shortcuts.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Automation")).firstMatch
-        if kind.exists, kind.isHittable { kind.tap(); sleep(6); keep("hand-triggers", shortcuts) }
+    }
+    /// Switches the automation on in the list of automations, and looks at what it asks.
+    @MainActor func test7Switch() {
+        openLibrary(); keep("switch-library", shortcuts)
+        shortcuts.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Automation")).firstMatch.tap()
+        let on = shortcuts.switches.firstMatch
+        XCTAssert(on.waitForExistence(timeout: 60)); print("PROBE switch \(on.label) = \(on.value ?? "") at \(on.frame)")
+        on.coordinate(withNormalizedOffset: CGVector(dx: on.frame.width > 100 ? 0.93 : 0.5, dy: 0.5)).tap(); sleep(8); keep("switch-tapped", shortcuts)
+        print("PROBE switch now \(on.value ?? "")"); answer("switch", ["Turn On", "Enable", "Continue", "Allow", "Done"]); sleep(4)
+        print("PROBE switch at last \(on.value ?? "")"); keep("switch-after", shortcuts)
+        XCTAssertEqual(on.value as? String, "1")
+        shortcuts.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "WhatsApp")).firstMatch.tap(); sleep(8); keep("switch-inside", shortcuts)
+    }
+    /// Makes one from nothing.
+    @MainActor func test8ByHand() {
+        openLibrary()
+        shortcuts.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Automation")).firstMatch.tap(); sleep(6)
+        shortcuts.buttons.matching(NSPredicate(format: "label IN %@", ["Create Shortcut", "Add", "New Shortcut", "New Automation", "Create Automation", "plus"])).firstMatch.tap(); sleep(10)
+        shortcuts.buttons.matching(NSPredicate(format: "label IN %@", ["Edit", "Editor"])).firstMatch.tap(); sleep(6)
+        shortcuts.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Automation")).firstMatch.tap(); sleep(6)
+        let notification = shortcuts.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Notification")).firstMatch
+        for _ in 0..<8 where !(notification.exists && notification.isHittable) { shortcuts.swipeUp(); sleep(2) }
+        keep("hand-found", shortcuts); notification.tap(); sleep(8); keep("hand-chosen", shortcuts)
     }
     @MainActor func test3Action() {
         let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences"); settings.terminate(); settings.launch()

@@ -20,6 +20,6 @@ xcrun simctl ui "$d" appearance light
 for turn in 1 2 3; do
   if [ $turn -gt 1 ]; then xcrun simctl shutdown "$d"; sleep 5; limit 600 xcrun simctl bootstatus "$d" -b > /dev/null; fi
   settle; rm -f build/done/test0First; step test0First $turn; settle
-  step test6Notifications $turn; step test7ByHand $turn && [ -e build/done/test6Notifications ] && break
+  step test6Notifications $turn && step test7Switch $turn; step test8ByHand $turn && [ -e build/done/test7Switch ] && break
 done
 kill $server; ls build/done
