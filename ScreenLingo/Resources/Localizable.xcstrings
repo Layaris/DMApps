@@ -3641,6 +3641,34 @@
         }
       }
     },
+    "Go back to the start of Shortcuts, open Automation and turn the switch on: iOS lets only you do it.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Torna alla pagina iniziale di Comandi Rapidi, apri Automazione e attiva l'interruttore: iOS permette di farlo solo a te."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vuelve al inicio de Atajos, abre Automatización y activa el interruptor: iOS solo te permite hacerlo a ti."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revenez au début de Raccourcis, ouvrez Automatisation et activez l’interrupteur : iOS ne laisse que vous le faire."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geh zurück zum Anfang von Kurzbefehle, öffne Automation und schalte den Schalter ein: Das kannst unter iOS nur du selbst."
+          }
+        }
+      }
+    },
     "High contrast": {
       "localizations": {
         "it": {
@@ -9405,34 +9433,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hoch"
-          }
-        }
-      }
-    },
-    "Tap Automation is turned off and turn it on: iOS lets only you do it.": {
-      "localizations": {
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tocca l'avviso che l'automazione è disattivata e attivala: iOS permette di farlo solo a te."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toca el aviso de que la automatización está desactivada y actívala: iOS solo te permite hacerlo a ti."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Touchez l’avis indiquant que l’automatisation est désactivée et activez-la : iOS ne laisse que vous le faire."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tippe auf den Hinweis, dass die Automation deaktiviert ist, und schalte sie ein: Das kannst unter iOS nur du selbst."
           }
         }
       }

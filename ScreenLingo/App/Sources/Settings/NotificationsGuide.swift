@@ -28,7 +28,7 @@ struct NotificationsGuide: View {
                     AddShortcutButton(.notifications)
                     GuideStep(1, "Choose Shortcuts, then Add Shortcut.")
                     GuideStep(2, "Open the new shortcut, tap Edit and, next to WhatsApp, add or change the apps to translate.")
-                    GuideStep(3, "Tap Automation is turned off and turn it on: iOS lets only you do it.")
+                    GuideStep(3, "Go back to the start of Shortcuts, open Automation and turn the switch on: iOS lets only you do it.")
                 } header: {
                     Text("The automation")
                 } footer: {

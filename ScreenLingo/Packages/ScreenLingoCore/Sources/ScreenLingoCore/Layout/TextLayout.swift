@@ -40,6 +40,14 @@ public struct RecognizedLine: Sendable, Equatable {
     var glyphSize: CGFloat { direction == .horizontal ? frame.height : frame.width }
 }
 
+extension String {
+    /// A price, a time or an amount: under each other they are a column, not a sentence.
+    var isFigure: Bool {
+        let digits = count { $0.isNumber }, letters = count { $0.isLetter }
+        return digits > 0 && letters <= max(2, digits / 2)
+    }
+}
+
 /// Lines that belong together and are translated as one piece.
 public struct TextBlock: Sendable, Equatable, Identifiable {
     public var id: Int
@@ -64,6 +72,9 @@ public struct TextBlock: Sendable, Equatable, Identifiable {
     }
 
     public var lineCount: Int { lineFrames.count }
+
+    /// Little more than a number, which hardly grows when it is translated.
+    var isFigure: Bool { text.isFigure }
 
     /// Lines sit around a common middle, as in a speech bubble.
     var isCentered: Bool {
@@ -172,7 +183,7 @@ public struct BlockAssembler: Sendable {
     private func interfaceWraps(
         _ previous: RecognizedLine, _ next: RecognizedLine, gap: CGFloat, size: CGFloat
     ) -> Bool {
-        if startsListItem(next.text) || isFigure(previous.text) && isFigure(next.text) { return false }
+        if startsListItem(next.text) || previous.text.isFigure && next.text.isFigure { return false }
         if previous.continues == true { return true }
         let isShort = previous.frame.width < next.frame.width * 0.72
         let endsSentence = previous.text.last.map { Self.sentenceEnds.contains($0) } ?? false
@@ -209,12 +220,6 @@ public struct BlockAssembler: Sendable {
         guard !digits.isEmpty, digits.count <= 2 else { return false }
         let mark = text.dropFirst(digits.count).first
         return mark == "." || mark == ")" || mark == "、"
-    }
-
-    /// A price, a time or an amount: under each other they are a column, not a sentence.
-    private func isFigure(_ text: String) -> Bool {
-        let digits = text.count { $0.isNumber }, letters = text.count { $0.isLetter }
-        return digits > 0 && letters <= max(2, digits / 2)
     }
 
     // MARK: Building

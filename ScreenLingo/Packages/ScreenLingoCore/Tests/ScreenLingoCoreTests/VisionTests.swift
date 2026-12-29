@@ -184,6 +184,36 @@ import Testing
         for a in found[0].spaces { for b in found[1].spaces { #expect(!a.intersects(b)) } }
     }
 
+    @Test func textsUseTheRoomNextToPrices() {
+        let canvas = Canvas(1206, 400)
+        let dish = TextBlock(text: "焼き魚定食", frame: CGRect(x: 60, y: 40, width: 238, height: 60), glyphSize: 60)
+        let price = TextBlock(text: "980円", frame: CGRect(x: 1005, y: 40, width: 138, height: 60), glyphSize: 60)
+        let found = canvas.read { SurroundingsReader($0).surroundings(of: [dish, price]) }
+        #expect(found[0].spaces[1].maxX > 850 && !found[0].isCentered)
+        for a in found[0].spaces { for b in found[1].spaces { #expect(!a.intersects(b)) } }
+    }
+
+    @Test func aStrokeAtTheEdgeOfTheFrameDoesNotCloseTheRow() {
+        var canvas = Canvas(1206, 200)
+        // The frame begins and ends within the ink.
+        for x in stride(from: 58, to: 300, by: 12) { canvas.fill(CGRect(x: x, y: 44, width: 6, height: 40), .black) }
+        let drink = TextBlock(text: "レモンソーダ", frame: CGRect(x: 60, y: 40, width: 240, height: 48), glyphSize: 48)
+        let found = canvas.read { SurroundingsReader($0).surroundings(of: [drink])[0] }
+        #expect(!found.isCentered && found.spaces[1].maxX > 900)
+    }
+
+    @Test func rowsOfAListGetOneSize() {
+        func row(_ text: String, _ width: CGFloat, _ height: CGFloat, y: CGFloat) -> TextBlock {
+            TextBlock(text: text, frame: CGRect(x: 60, y: y, width: width, height: height), glyphSize: height)
+        }
+        let sizes = TypeSizes.sizes(of: [
+            row("本日の定食", 290, 70, y: 0), row("焼き魚定食", 236, 56, y: 100), row("海老フライ定食", 331, 60, y: 200),
+            row("刺身の盛り合わせ", 378, 66, y: 300), row("ラストオーダーは20時30分です。", 690, 62, y: 400), row("OK", 60, 50, y: 500),
+        ])
+        #expect(Set(sizes[1...5]).count == 1 && abs(sizes[1] - 48) < 2)
+        #expect(sizes[0] > 55)
+    }
+
     @Test func buttonsAndBubblesStayInside() {
         var canvas = Canvas(400, 400, RGB(230, 230, 230))
         canvas.fill(CGRect(x: 100, y: 100, width: 200, height: 60), RGB(40, 90, 220))

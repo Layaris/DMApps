@@ -264,9 +264,10 @@ actor ScreenReader {
 
         let note = failure.map(\.message)
         if let snapshot, preferences.live.content == .picture {
-            let blocks = board.items.map { item in
+            let sources = board.items.map { inRegion($0.source, snapshot.region) }
+            let blocks = zip(zip(board.items, sources), TypeSizes.sizes(of: sources)).map { pair, size in
                 TranslatedBlock(
-                    inRegion(item.source, snapshot.region), translation: item.translation, surroundings: snapshot.surroundings[item.id]
+                    pair.1, translation: pair.0.translation, surroundings: snapshot.surroundings[pair.0.id], typeSize: size
                 )
             }
             await painter.show(WindowContent(body: .picture(snapshot.image, blocks: blocks), note: note))

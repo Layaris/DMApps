@@ -121,14 +121,14 @@ public struct BlockArtist {
         }
         let isCentered = block.isVertical || block.surroundings.isCentered
         let fitter = TextFitter(weight: .medium, alignment: isCentered ? .center : .natural, lineSpacing: 1)
-        let original = placed(block.frame), glyphSize = block.glyphSize * scale
+        let original = placed(block.frame), typeSize = (block.typeSize ?? block.glyphSize) * scale
         let spaces = block.surroundings.spaces.map(placed)
         var space = spaces.first ?? original, size: CGFloat = 0
         for candidate in spaces {
-            let largest = fitter.size(for: text, in: candidate.size, from: max(6, glyphSize * 0.35), to: max(8, glyphSize * 1.05))
+            let largest = fitter.size(for: text, in: candidate.size, from: max(6, typeSize * 0.35), to: max(8, typeSize * 1.05))
             guard largest > size + 0.5 else { continue }
             (space, size) = (candidate, largest)
-            if size >= glyphSize * 0.92 { break }
+            if size >= typeSize * 0.92 { break }
         }
 
         let extent = fitter.extent(of: text, width: space.width, size: size)
