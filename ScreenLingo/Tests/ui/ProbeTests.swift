@@ -70,7 +70,7 @@ final class ProbeTests: XCTestCase {
         shortcuts.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Automation")).firstMatch.tap()
         let on = shortcuts.switches.firstMatch
         XCTAssert(on.waitForExistence(timeout: 60)); print("PROBE switch \(on.label) = \(on.value ?? "") at \(on.frame)")
-        on.coordinate(withNormalizedOffset: CGVector(dx: on.frame.width > 100 ? 0.93 : 0.5, dy: 0.5)).tap(); sleep(8); keep("switch-tapped", shortcuts)
+        on.coordinate(withNormalizedOffset: CGVector(dx: on.frame.width > 100 ? 0.84 : 0.5, dy: 0.5)).tap(); sleep(8); keep("switch-tapped", shortcuts)
         print("PROBE switch now \(on.value ?? "")"); answer("switch", ["Turn On", "Enable", "Continue", "Allow", "Done"]); sleep(4)
         print("PROBE switch at last \(on.value ?? "")"); keep("switch-after", shortcuts)
         XCTAssertEqual(on.value as? String, "1")
@@ -86,6 +86,8 @@ final class ProbeTests: XCTestCase {
         let notification = shortcuts.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Notification")).firstMatch
         for _ in 0..<8 where !(notification.exists && notification.isHittable) { shortcuts.swipeUp(); sleep(2) }
         keep("hand-found", shortcuts); notification.tap(); sleep(8); keep("hand-chosen", shortcuts)
+        let expand = shortcuts.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Expand")).firstMatch
+        if expand.exists { expand.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(8); keep("hand-options", shortcuts) }
     }
     @MainActor func test3Action() {
         let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences"); settings.terminate(); settings.launch()
