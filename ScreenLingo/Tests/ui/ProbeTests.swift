@@ -61,15 +61,37 @@ final class ProbeTests: XCTestCase {
     @MainActor func test6Notifications() {
         share("Notifications from other apps", "Translate notifications", "notify")
         look("Translate notifications", "notify-look")
-        let off = shortcuts.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Automation is turned off")).firstMatch
-        off.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(5); keep("notify-off", shortcuts)
-        for label in ["Turn On", "Turn On Automation", "Enable", "Allow", "Always Allow", "Continue", "Done"] {
-            for app in [home, shortcuts] { let button = app.buttons[label].firstMatch; if button.exists, button.isHittable { print("PROBE turn on \(label)"); button.tap(); sleep(4); break } }
+        let expand = shortcuts.buttons.matching(NSPredicate(format: "label == %@", "Expand")).element(boundBy: 0)
+        XCTAssert(expand.waitForExistence(timeout: 60)); print("PROBE arrow \(expand.frame) hittable \(expand.isHittable)")
+        if expand.isHittable { expand.tap() } else {
+            // The arrow is drawn inside a line of text: it sits right after the plus.
+            shortcuts.descendants(matching: .any)["_array_add_"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5)).withOffset(CGVector(dx: 22, dy: 0)).tap()
         }
-        keep("notify-on", shortcuts)
-        let plus = shortcuts.descendants(matching: .any)["_array_add_"].firstMatch
-        if plus.exists { plus.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(8) }
-        keep("notify-plus", shortcuts)
+        sleep(10); keep("notify-open", shortcuts)
+        for one in shortcuts.switches.allElementsBoundByIndex { print("PROBE switch \(one.label) = \(one.value ?? "")") }
+        let on = shortcuts.switches.matching(NSPredicate(format: "label CONTAINS[c] %@ OR label CONTAINS[c] %@", "automation", "enabled")).firstMatch
+        if on.exists {
+            on.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap(); sleep(8); keep("notify-on", shortcuts); answer("on", ["Turn On", "Enable", "Continue", "Allow", "Always Allow", "Done"]); sleep(4)
+            for one in shortcuts.switches.allElementsBoundByIndex { print("PROBE then \(one.label) = \(one.value ?? "")") }
+        }
+        keep("notify-after", shortcuts)
+        let off = shortcuts.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Automation is turned off")).firstMatch
+        print("PROBE still off \(off.exists)")
+    }
+    /// Where an automation is made from nothing.
+    @MainActor func test7ByHand() {
+        shortcuts.terminate(); shortcuts.launch(); sleep(6); keep("hand-list", shortcuts)
+        let back = shortcuts.buttons["BackButton"].firstMatch
+        if back.exists, back.isHittable { back.tap(); sleep(6) }
+        keep("hand-home", shortcuts)
+        let page = shortcuts.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Automation")).firstMatch
+        if page.exists { page.tap(); sleep(6); keep("hand-automations", shortcuts) } else { print("PROBE no Automation page") }
+        let plus = shortcuts.buttons.matching(NSPredicate(format: "label IN %@", ["Create Shortcut", "Add", "New Shortcut", "New Automation", "Create Automation", "plus"])).firstMatch
+        if plus.exists { plus.tap(); sleep(10); keep("hand-new", shortcuts) } else { print("PROBE no plus") }
+        let editor = shortcuts.buttons.matching(NSPredicate(format: "label IN %@", ["Edit", "Editor"])).firstMatch
+        if editor.exists, editor.isHittable { editor.tap(); sleep(6); keep("hand-editor", shortcuts) }
+        let kind = shortcuts.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Automation")).firstMatch
+        if kind.exists, kind.isHittable { kind.tap(); sleep(6); keep("hand-triggers", shortcuts) }
     }
     @MainActor func test3Action() {
         let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences"); settings.terminate(); settings.launch()

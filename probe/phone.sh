@@ -17,13 +17,9 @@ step() { # step <test> <turn>
 }
 node Tests/ui/server.js > /dev/null 2>&1 & server=$!
 xcrun simctl ui "$d" appearance light
-for turn in 1 2 3 4; do
+for turn in 1 2 3; do
   if [ $turn -gt 1 ]; then xcrun simctl shutdown "$d"; sleep 5; limit 600 xcrun simctl bootstatus "$d" -b > /dev/null; fi
   settle; rm -f build/done/test0First; step test0First $turn; settle
-  step test1Screen $turn && step test3Action $turn && step test4Run $turn && break
+  step test6Notifications $turn; step test7ByHand $turn && [ -e build/done/test6Notifications ] && break
 done
 kill $server; ls build/done
-[ -e build/done/test4Run ] || exit 1
-AS_IT_IS=1 ../probe/demo.sh "$d" shot=testScreenshot
-node Tests/ui/server.js > /dev/null 2>&1 & server=$!
-step test6Notifications 1 || step test6Notifications 2; kill $server; exit 0
