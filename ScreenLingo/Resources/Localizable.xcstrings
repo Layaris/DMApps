@@ -1798,7 +1798,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scegli Comandi Rapidi, poi Aggiungi comando rapido. Entrambi scattano uno screenshot: il primo lo mostra a tutto schermo, con le traduzioni al posto dei testi; il secondo le elenca in un pannello, sopra l'app che stai usando."
+            "value": "Scegli Comandi Rapidi, poi Aggiungi comando rapido. Entrambi scattano uno screenshot: il primo lo mostra a tutto schermo, con le traduzioni al posto dei testi; il secondo le elenca in un pannello, sopra l’app che stai usando."
           }
         },
         "es": {
@@ -1877,30 +1877,30 @@
         }
       }
     },
-    "Choose the app, for example WhatsApp, and Run Immediately.": {
+    "Choose the app, for example WhatsApp.": {
       "localizations": {
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scegli l’app, per esempio WhatsApp, ed Esegui subito."
+            "value": "Scegli l’app, per esempio WhatsApp."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elige la app, por ejemplo WhatsApp, y Ejecutar inmediatamente."
+            "value": "Elige la app, por ejemplo WhatsApp."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choisissez l’app, par exemple WhatsApp, puis Exécuter immédiatement."
+            "value": "Choisissez l’app, par exemple WhatsApp."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wähle die App, zum Beispiel WhatsApp, und Sofort ausführen."
+            "value": "Wähle die App, zum Beispiel WhatsApp."
           }
         }
       }
@@ -3646,7 +3646,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Torna alla pagina iniziale di Comandi Rapidi, apri Automazione e attiva l'interruttore: iOS permette di farlo solo a te."
+            "value": "Torna alla pagina iniziale di Comandi Rapidi, apri Automazione e attiva l’interruttore: iOS permette di farlo solo a te."
           }
         },
         "es": {
@@ -3865,30 +3865,30 @@
         }
       }
     },
-    "In the Shortcuts app open Automation, tap the plus and choose Notification.": {
+    "In the Shortcuts app tap the plus and Edit, then choose Automation and Notification.": {
       "localizations": {
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nell’app Comandi Rapidi apri Automazione, tocca il più e scegli Notifica."
+            "value": "In Comandi Rapidi tocca il più e Modifica, poi scegli Automazione e Notifica."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "En la app Atajos abre Automatización, toca el signo más y elige Notificación."
+            "value": "En Atajos toca el signo más y Editar, y luego elige Automatización y Notificación."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dans l’app Raccourcis, ouvrez Automatisation, touchez le plus et choisissez Notification."
+            "value": "Dans Raccourcis, touchez le plus et Modifier, puis choisissez Automatisation et Notification."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffne in der App Kurzbefehle Automation, tippe auf das Plus und wähle Mitteilung."
+            "value": "Tippe in Kurzbefehle auf das Plus und auf Bearbeiten, dann wähle Automation und Mitteilung."
           }
         }
       }
@@ -3898,7 +3898,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nell'app Comandi Rapidi crea un comando con Scatta istantanea schermo, seguito da Traduci uno screenshot sul posto di ScreenLingo."
+            "value": "Nell’app Comandi Rapidi crea un comando con Scatta istantanea schermo, seguito da Traduci uno screenshot sul posto di ScreenLingo."
           }
         },
         "es": {
@@ -9582,7 +9582,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'automazione"
+            "value": "L’automazione"
           }
         },
         "es": {
