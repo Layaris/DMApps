@@ -28,7 +28,7 @@ struct NotificationsGuide: View {
                     AddShortcutButton(.notifications)
                     GuideStep(1, "Choose Shortcuts, then Add Shortcut.")
                     GuideStep(2, "Open the new shortcut, tap Edit and, next to WhatsApp, add or change the apps to translate.")
-                    GuideStep(3, "Tap Automation is turned off and turn it on: iOS lets only you do it.")
+                    GuideStep(3, "Go back to the start of Shortcuts, open Automation and turn the switch on: iOS lets only you do it.")
                 } header: {
                     Text("The automation")
                 } footer: {
@@ -51,8 +51,8 @@ struct NotificationsGuide: View {
     }
 
     @ViewBuilder private var byHand: some View {
-        GuideStep(1, "In the Shortcuts app open Automation, tap the plus and choose Notification.")
-        GuideStep(2, "Choose the app, for example WhatsApp, and Run Immediately.")
+        GuideStep(1, "In the Shortcuts app tap the plus and Edit, then choose Automation and Notification.")
+        GuideStep(2, "Choose the app, for example WhatsApp.")
         GuideStep(3, "Add the action Translate a notification from ScreenLingo.")
         GuideStep(4, "In Message put the text of the notification, in Title its title. In App write the name of the app.")
         OpenShortcutsButton()

@@ -48,6 +48,11 @@ function chat(name, messages) {
   };
   const folder = join(__dirname, "Fixtures");
   for (const [name, [width, height, html]] of Object.entries(PICTURES)) await draw(width, height, html, join(folder, name));
+  // The page of the diner as an iPhone shows it.
+  const diner = await browser.newPage({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 3 });
+  await diner.goto(`file://${join(__dirname, "Pages", "diner.html")}`);
+  await diner.screenshot({ path: join(folder, "diner.png") });
+  await diner.close();
   const work = mkdtempSync(join(tmpdir(), "comic"));
   await draw(1000, 1400, comic("もう帰る<br>時間だよ", "あと少し<br>だけ待って", 45), join(work, "01.png"));
   await draw(1000, 1400, comic("雨が降って<br>きたね", "傘を<br>忘れた", 135), join(work, "02.png"));

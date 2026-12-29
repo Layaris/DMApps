@@ -60,6 +60,15 @@ public enum TranslationFailure: Error, Equatable, Sendable {
         }
     }
 
+    /// The same request may well succeed a little later, without anyone doing anything about it.
+    public var isPassing: Bool {
+        switch self {
+        case .offline, .timedOut, .rateLimited: true
+        case .server(let status, _): status == 0 || status >= 500
+        default: false
+        }
+    }
+
     /// How long to leave an engine alone after this failure before trying it again.
     public var cooldown: TimeInterval {
         switch self {

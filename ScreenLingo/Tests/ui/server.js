@@ -74,7 +74,7 @@ function translate(text) {
   const whole = text.trim();
   if (WORDS[whole]) return WORDS[whole];
   const read = plain(whole);
-  if (language(read) !== "ja") return /\s/.test(whole) ? whole : whole;
+  if (language(read) !== "ja") return /\s/.test(whole) ? `Traduzione di: ${whole}` : whole;
   const joined = PLAIN.filter(({ source }) => read.includes(source)).sort((a, b) => read.indexOf(a.source) - read.indexOf(b.source));
   if (joined.reduce((sum, { source }) => sum + source.length, 0) > read.length * 0.8) return joined.map(({ target }) => target).join(" ");
   const known = PLAIN.find(({ source }) => read.length > 3 && source.includes(read));
@@ -84,7 +84,7 @@ function translate(text) {
     const other = pairs(source);
     return { target, likeness: 2 * [...letters].filter((pair) => other.has(pair)).length / (letters.size + other.size || 1) };
   }).sort((a, b) => b.likeness - a.likeness);
-  return best.likeness > 0.6 ? best.target : whole;
+  return best.likeness > 0.6 ? best.target : `Traduzione di: ${whole}`;
 }
 
 const MENU = {

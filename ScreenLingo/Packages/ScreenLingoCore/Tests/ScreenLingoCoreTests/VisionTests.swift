@@ -62,6 +62,15 @@ import Testing
         #expect(blocks.map(\.text) == ["Breaking news", "Something happened today in the city"])
     }
 
+    /// Just a little larger than the row below it, and close to it.
+    @Test func headingAndRowStayApart() {
+        let assembler = BlockAssembler(style: .document)
+        let menu = assembler.blocks(from: [line("本日の定食", 20, 100, 105, 26), line("焼き魚定食", 20, 144, 85, 21)])
+        #expect(menu.map(\.text) == ["本日の定食", "焼き魚定食"])
+        let paragraph = assembler.blocks(from: [line("写真を撮る前に、店の人に声を", 20, 100, 238, 21), line("かけてください。", 20, 130, 128, 20)])
+        #expect(paragraph.count == 1)
+    }
+
     @Test func japaneseJoinsWithoutSpaces() {
         #expect(LineJoiner.join(["今日はとても", "いい天気です。"]) == "今日はとてもいい天気です。")
         #expect(LineJoiner.join(["trans-", "lation"]) == "translation")
@@ -182,6 +191,37 @@ import Testing
         #expect((66...80).contains(found[0].spaces[2].maxY))
         #expect(!found[0].isCentered)
         for a in found[0].spaces { for b in found[1].spaces { #expect(!a.intersects(b)) } }
+    }
+
+    @Test func textsUseTheRoomNextToPrices() {
+        let canvas = Canvas(1206, 400)
+        let dish = TextBlock(text: "焼き魚定食", frame: CGRect(x: 60, y: 40, width: 238, height: 60), glyphSize: 60)
+        let price = TextBlock(text: "980円", frame: CGRect(x: 1005, y: 40, width: 138, height: 60), glyphSize: 60)
+        let found = canvas.read { SurroundingsReader($0).surroundings(of: [dish, price]) }
+        #expect(found[0].spaces[1].maxX > 850 && !found[0].isCentered)
+        for a in found[0].spaces { for b in found[1].spaces { #expect(!a.intersects(b)) } }
+    }
+
+    @Test func aStrokeAtTheEdgeOfTheFrameDoesNotCloseTheRow() {
+        var canvas = Canvas(1206, 200)
+        // The frame begins and ends within the ink.
+        for x in stride(from: 58, to: 300, by: 12) { canvas.fill(CGRect(x: x, y: 44, width: 6, height: 40), .black) }
+        let drink = TextBlock(text: "レモンソーダ", frame: CGRect(x: 60, y: 40, width: 240, height: 48), glyphSize: 48)
+        let found = canvas.read { SurroundingsReader($0).surroundings(of: [drink])[0] }
+        #expect(!found.isCentered && found.spaces[1].maxX > 900)
+    }
+
+    @Test func rowsOfAListGetOneSize() {
+        func row(_ text: String, _ width: CGFloat, _ height: CGFloat, y: CGFloat) -> TextBlock {
+            TextBlock(text: text, frame: CGRect(x: 60, y: y, width: width, height: height), glyphSize: height)
+        }
+        let sizes = TypeSizes.sizes(of: [
+            row("本日の定食", 290, 70, y: 0), row("焼き魚定食", 236, 56, y: 100), row("海老フライ定食", 331, 60, y: 200),
+            row("刺身の盛り合わせ", 378, 66, y: 300), row("ラストオーダーは20時30分です。", 690, 62, y: 400), row("レモンソーダ", 290, 41, y: 500),
+            row("OK", 60, 50, y: 600),
+        ])
+        #expect(Set(sizes[1...6]).count == 1 && abs(sizes[1] - 48) < 2)
+        #expect(sizes[0] > 55)
     }
 
     @Test func buttonsAndBubblesStayInside() {

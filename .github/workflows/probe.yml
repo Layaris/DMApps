@@ -4,30 +4,14 @@ permissions: { contents: read }
 jobs:
   probe:
     runs-on: xcode-27
-    timeout-minutes: 80
-    strategy: { fail-fast: false, matrix: { include: [{ part: phone, copy: a }, { part: phone, copy: b }] } }
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
-      - name: App
-        timeout-minutes: 65
-        run: |
+      - run: |
           sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"
-          if [ ${{ matrix.part }} = live ]; then
-            # The simulated iPhone comes with the floating window switched off.
-            c="/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 18 Pro.simdevicetype/Contents/Resources/capabilities.plist"
-            for k in PiPOverlay PiPPinned; do sudo /usr/libexec/PlistBuddy -c "Set :capabilities:$k true" "$c"; done
-            sudo killall -9 com.apple.CoreSimulator.CoreSimulatorService || true; sleep 3
-          fi
           brew install --quiet xcodegen; cd ScreenLingo; xcodegen > /dev/null
-          tests=ProbeTests/test0First; [ ${{ matrix.part }} = live ] && tests=DemoTests/testNothing
-          sed -i '' "s/^run dark.*\$//; s/^run ipad.*\$//; s#^run iphone.*#run iphone \"\$iphone\" -only-testing:InterfaceTests/$tests#" Scripts/test-interface.sh
-          sed -i '' "s/^ipad=.*/echo \"\$iphone\" > build\/iphone; ipad=\$(newest 'iPad mini.*' || newest 'iPad.*'); echo \"\$ipad\" > build\/ipad/" Scripts/test-interface.sh
-          Scripts/test-interface.sh || true; grep PROBE build/interface-iphone.log || true
-          if [ ${{ matrix.part }} = pad ]; then ../probe/demo.sh "$(cat build/ipad)" live=testLive picture=testLivePicture
-          elif [ ${{ matrix.part }} = live ]; then ../probe/demo.sh "$(cat build/iphone)" live=testLive
-          else
-            ../probe/phone.sh
-          fi
+          sed -i '' 's/^run dark.*$//; s/^run ipad.*$//; s#^run iphone.*#run iphone "$iphone" -only-testing:$tests/testNotification#' Scripts/test-interface.sh
+          Scripts/test-interface.sh
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "pictures-${{ matrix.part }}-${{ matrix.copy }}", path: "ScreenLingo/build/pictures\nScreenLingo/build/video" }
+        with: { name: pictures, path: ScreenLingo/build/pictures }

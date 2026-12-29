@@ -3,9 +3,6 @@ import AVKit
 import ScreenLingoCore
 import ScreenLingoKit
 import UIKit
-import os
-
-private let demo = Logger(subsystem: "app.screenlingo.demo", category: "window")
 
 /// The window that stays above other apps: a Picture in Picture whose video ScreenLingo draws itself.
 /// iOS allows one at a time, so the live screen and the captions share this one.
@@ -63,14 +60,12 @@ final class FloatingWindow: NSObject {
     }
 
     func open() async {
-        demo.notice("open: supported \(AVPictureInPictureController.isPictureInPictureSupported()) possible \(self.controller?.isPictureInPicturePossible ?? false)")
         guard let controller, !isShown else { return }
         // The system needs a moment and a first frame before it lets the window open.
         for _ in 0..<30 where !controller.isPictureInPicturePossible {
             await painter.repaint()
             try? await Task.sleep(for: .milliseconds(100))
         }
-        demo.notice("starting: possible \(controller.isPictureInPicturePossible)")
         controller.startPictureInPicture()
     }
 
@@ -145,7 +140,6 @@ extension FloatingWindow: AVPictureInPictureSampleBufferPlaybackDelegate {
 extension FloatingWindow: AVPictureInPictureControllerDelegate {
     func pictureInPictureControllerDidStartPictureInPicture(_ controller: AVPictureInPictureController) {
         isShown = true
-        demo.notice("shown")
         isRestoring = false
     }
 
@@ -153,7 +147,6 @@ extension FloatingWindow: AVPictureInPictureControllerDelegate {
         _ controller: AVPictureInPictureController, failedToStartPictureInPictureWithError error: any Error
     ) {
         let reason = error.localizedDescription
-        demo.notice("failed: \(error)")
         onFailure(String(localized: "iOS did not open the window. Close any other floating video and start again. (\(reason))"))
     }
 

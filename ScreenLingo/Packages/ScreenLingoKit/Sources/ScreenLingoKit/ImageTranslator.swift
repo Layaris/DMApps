@@ -9,16 +9,20 @@ public struct TranslatedBlock: Sendable, Hashable, Codable, Identifiable {
     public var translation: String?
     /// In pixels, from the top left.
     public var frame: CGRect
+    /// The height of a line.
     public var glyphSize: CGFloat
+    /// The size of the type, the same for texts that look alike.
+    public var typeSize: CGFloat?
     public var isVertical: Bool
     public var surroundings: Surroundings
 
-    public init(_ block: TextBlock, translation: String? = nil, surroundings: Surroundings? = nil) {
+    public init(_ block: TextBlock, translation: String? = nil, surroundings: Surroundings? = nil, typeSize: CGFloat? = nil) {
         id = block.id
         source = block.text
         self.translation = translation
         frame = block.frame
         glyphSize = block.glyphSize
+        self.typeSize = typeSize
         isVertical = block.direction == .vertical
         self.surroundings = surroundings ?? Surroundings(
             colors: TextColors(background: .white, ink: .black, isFlat: true), spaces: [block.frame]
@@ -40,7 +44,8 @@ public struct ImageTranslator: Sendable {
         let lines = try await recognizer.lines(in: image)
         let blocks = BlockAssembler(style: style).blocks(from: lines)
         let surroundings = image.withPixels { SurroundingsReader($0).surroundings(of: blocks) }
-        return blocks.enumerated().map { TranslatedBlock($0.element, surroundings: surroundings?[$0.offset]) }
+        let sizes = TypeSizes.sizes(of: blocks)
+        return blocks.indices.map { TranslatedBlock(blocks[$0], surroundings: surroundings?[$0], typeSize: sizes[$0]) }
     }
 }
 
