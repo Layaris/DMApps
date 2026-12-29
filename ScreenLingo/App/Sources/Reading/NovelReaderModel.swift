@@ -18,8 +18,12 @@ final class NovelReaderModel {
     @ObservationIgnored private var preferences: Preferences
     @ObservationIgnored private var requested: Set<Int> = []
     @ObservationIgnored private var tasks: [Task<Void, Never>] = []
+    /// How often in a row a failed translation was asked for again.
+    @ObservationIgnored private var repeats = 0
+    @ObservationIgnored private var isRepeating = false
 
     private static let group = 12
+    private static let mostRepeats = 3
 
     init(source: any NovelSource, center: TranslationCenter, preferences: Preferences) {
         self.source = source
@@ -85,13 +89,29 @@ final class NovelReaderModel {
         for await event in center.translator.events(for: request) {
             guard !Task.isCancelled else { return }
             switch event {
-            case .texts(let texts, _): translations.merge(texts) { $1 }
+            case .texts(let texts, _):
+                translations.merge(texts) { $1 }
+                repeats = 0
             case .failure(let failure, _): self.failure = failure
             case .detected: break
             }
         }
         // What did not arrive may be asked for again when the reader comes back to it.
         requested.subtract(parts.filter { translations[$0] == nil })
+        if let failure, failure.isPassing, parts.contains(where: { translations[$0] == nil }) { repeatLater(after: failure.cooldown) }
+    }
+
+    /// Nobody should have to tap a button because the network was gone for a moment.
+    private func repeatLater(after pause: TimeInterval) {
+        guard !isRepeating, repeats < Self.mostRepeats else { return }
+        isRepeating = true
+        repeats += 1
+        tasks.append(Task { [weak self] in
+            try? await Task.sleep(for: .seconds(pause))
+            guard !Task.isCancelled, let self else { return }
+            isRepeating = false
+            if failure != nil { retry() }
+        })
     }
 
     private func forgetTranslations() {
@@ -100,6 +120,8 @@ final class NovelReaderModel {
         requested = []
         translations = [:]
         failure = nil
+        repeats = 0
+        isRepeating = false
     }
 
     // MARK: Reading aloud

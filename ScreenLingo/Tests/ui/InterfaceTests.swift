@@ -210,7 +210,8 @@ final class InterfaceTests: XCTestCase {
     @MainActor func testBook() {
         launch()
         open("Harbour.txt")
-        expect("Il porto era silenzioso.", "novel")
+        // The first test of a fresh simulator: the first request may run out of time and be repeated.
+        expect("Il porto era silenzioso.", "novel", timeout: 90)
     }
 
     @MainActor func testComic() {

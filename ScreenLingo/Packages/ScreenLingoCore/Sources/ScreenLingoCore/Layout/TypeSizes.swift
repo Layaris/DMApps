@@ -28,17 +28,28 @@ public struct TypeSizes {
         return evened
     }
 
+    private static func size(of block: TextBlock) -> CGFloat {
+        let width = block.lineFrames.reduce(0) { $0 + $1.width }
+        guard block.direction == .horizontal, let square = square(of: block.text, width: width) else { return block.glyphSize }
+        return min(block.glyphSize, max(block.glyphSize * 0.6, square))
+    }
+
+    /// Whether two lines are set in sizes too far apart for one paragraph, as far as their
+    /// characters can tell.
+    static func differ(_ a: RecognizedLine, _ b: RecognizedLine) -> Bool {
+        guard let a = square(of: a.text, width: a.frame.width), let b = square(of: b.text, width: b.frame.width) else { return false }
+        return max(a, b) > min(a, b) * tolerance
+    }
+
     /// Chinese characters and kana are as wide as they are high: many of them side by side tell
     /// their size better than the height of the line does.
-    private static func size(of block: TextBlock) -> CGFloat {
-        let squares = block.text.count(where: isSquare), others = block.text.count - squares
-        guard block.direction == .horizontal, squares >= 3, squares >= others * 2 else { return block.glyphSize }
-        let width = block.lineFrames.reduce(0) { $0 + $1.width }
+    private static func square(of text: String, width: CGFloat) -> CGFloat? {
+        let squares = text.count(where: isSquare), others = text.count - squares
+        guard squares >= 3, squares >= others * 2 else { return nil }
         // Digits and Latin letters take about half a square, and so does a full stop at the end:
         // the frame stops at the ink.
-        let stop = block.text.last.map { "、。，．".contains($0) } == true ? 0.5 : 0
-        let ems = CGFloat(squares) + CGFloat(others) * 0.55 - stop
-        return min(block.glyphSize, max(block.glyphSize * 0.6, width / ems))
+        let stop = text.last.map { "、。，．".contains($0) } == true ? 0.5 : 0
+        return width / (CGFloat(squares) + CGFloat(others) * 0.55 - stop)
     }
 
     private static func isSquare(_ character: Character) -> Bool {

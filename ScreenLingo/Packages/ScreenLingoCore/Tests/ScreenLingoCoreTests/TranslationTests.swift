@@ -171,6 +171,8 @@ private let screen = TranslationRequest(
         #expect(failure(456) == .creditExhausted)
         #expect(failure(400, #"{"error":{"message":"Your credit balance is too low"}}"#) == .creditExhausted)
         #expect(failure(500, #"{"error":{"message":"Oops"}}"#) == .server(status: 500, message: "Oops"))
+        let failures = [failure(500), failure(529), .timedOut, failure(400), failure(401), failure(456)]
+        #expect(failures.map(\.isPassing) == [true, true, true, false, false, false])
     }
 
     @Test func busyServerIsRetried() async throws {

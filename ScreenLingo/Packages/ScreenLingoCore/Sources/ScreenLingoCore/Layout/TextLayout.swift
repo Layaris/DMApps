@@ -161,7 +161,7 @@ public struct BlockAssembler: Sendable {
         let size = min(previous.glyphSize, next.glyphSize)
         let largest = max(previous.glyphSize, next.glyphSize)
         // A different type size is a different element: a title over its body, a price by a name.
-        guard largest <= size * 1.35 else { return false }
+        guard largest <= size * 1.35, !TypeSizes.differ(previous, next) else { return false }
 
         let gap = next.frame.minY - previous.frame.maxY
         guard gap > -size * 0.45, gap < size * maximumGap else { return false }

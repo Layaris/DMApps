@@ -62,6 +62,15 @@ import Testing
         #expect(blocks.map(\.text) == ["Breaking news", "Something happened today in the city"])
     }
 
+    /// Just a little larger than the row below it, and close to it.
+    @Test func headingAndRowStayApart() {
+        let assembler = BlockAssembler(style: .document)
+        let menu = assembler.blocks(from: [line("本日の定食", 20, 100, 105, 26), line("焼き魚定食", 20, 144, 85, 21)])
+        #expect(menu.map(\.text) == ["本日の定食", "焼き魚定食"])
+        let paragraph = assembler.blocks(from: [line("写真を撮る前に、店の人に声を", 20, 100, 238, 21), line("かけてください。", 20, 130, 128, 20)])
+        #expect(paragraph.count == 1)
+    }
+
     @Test func japaneseJoinsWithoutSpaces() {
         #expect(LineJoiner.join(["今日はとても", "いい天気です。"]) == "今日はとてもいい天気です。")
         #expect(LineJoiner.join(["trans-", "lation"]) == "translation")
