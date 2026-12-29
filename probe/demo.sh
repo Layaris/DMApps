@@ -5,11 +5,13 @@ mkdir -p build/video
 device=$1; shift
 limit() { perl -e 'alarm shift; exec @ARGV' "$@"; }
 node Tests/ui/server.js > build/server-demo.log 2>&1 & server=$!
+if [ -z "$AS_IT_IS" ]; then
 # Written while it is off: a slow simulator refuses the commands of the first minutes.
 xcrun simctl shutdown "$device" 2> /dev/null; sleep 5
 settings="$HOME/Library/Developer/CoreSimulator/Devices/$device/data/Library/Preferences/.GlobalPreferences"
 defaults write "$settings" AppleLanguages -array it-IT; defaults write "$settings" AppleLocale it_IT
 limit 900 xcrun simctl bootstatus "$device" -b > /dev/null; date +"%T started"
+fi
 xcrun simctl status_bar "$device" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularMode active --cellularBars 4 --operatorName ''
 plan=$(ls build/derived-tests/Build/Products/*.xctestrun)
 xcrun simctl ui "$device" appearance light

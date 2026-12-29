@@ -4,12 +4,12 @@ permissions: { contents: read }
 jobs:
   probe:
     runs-on: xcode-27
-    timeout-minutes: 110
-    strategy: { fail-fast: false, matrix: { include: [{ part: live, copy: a }, { part: live, copy: b }, { part: phone, copy: a }] } }
+    timeout-minutes: 115
+    strategy: { fail-fast: false, matrix: { include: [{ part: phone, copy: a }, { part: phone, copy: b }] } }
     steps:
       - uses: actions/checkout@v5
       - name: App
-        timeout-minutes: 70
+        timeout-minutes: 95
         run: |
           sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"
           if [ ${{ matrix.part }} = live ]; then
@@ -26,15 +26,7 @@ jobs:
           if [ ${{ matrix.part }} = pad ]; then ../probe/demo.sh "$(cat build/ipad)" live=testLive picture=testLivePicture
           elif [ ${{ matrix.part }} = live ]; then ../probe/demo.sh "$(cat build/iphone)" live=testLive
           else
-            node Tests/ui/server.js > /dev/null 2>&1 & server=$!
-            step() { xcodebuild test-without-building -xctestrun build/derived-tests/Build/Products/*.xctestrun -destination "id=$(cat build/iphone)" -parallel-testing-enabled NO \
-              -retry-tests-on-failure -test-iterations 3 -resultBundlePath "build/$1.xcresult" -only-testing:"InterfaceTests/ProbeTests/$1" > "build/video-$1.log" 2>&1 || true
-              grep -E "error:|Test Case.*(passed|failed)|PROBE" "build/video-$1.log" | sort -u
-              xcrun xcresulttool export attachments --path "build/$1.xcresult" --output-path "build/pictures/$1" > /dev/null || true; }
-            xcrun simctl bootstatus "$(cat build/iphone)" -b > /dev/null
-            if [ ${{ matrix.part }} = notify ]; then step test6Notifications; exit 0; fi
-            for t in test1Screen test3Action test4Run; do step $t; done; kill $server
-            ../probe/demo.sh "$(cat build/iphone)" shot=testScreenshot
+            ../probe/phone.sh
           fi
       - uses: actions/upload-artifact@v4
         if: always()

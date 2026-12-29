@@ -42,15 +42,20 @@ final class ProbeTests: XCTestCase {
         if editor.exists { editor.tap(); sleep(5) }
         keep("\(name)-editor", shortcuts)
     }
-    @MainActor func test0First() { shortcuts.launch(); sleep(5); answer("first", agree); sleep(2); answer("first", agree); keep("first", shortcuts) }
+    @MainActor func test0First() {
+        shortcuts.launch()
+        let library = shortcuts.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "All Shortcuts")).firstMatch
+        for _ in 0..<20 { sleep(5); answer("first", agree); if library.exists { break } }
+        sleep(5); keep("first", shortcuts); XCUIDevice.shared.press(.home); sleep(2)
+    }
     @MainActor private func share(_ row: String, _ button: String, _ name: String) {
         addFromApp(row, button, name, steps: 0)
         let app = XCUIApplication()
         let target = app.cells["shareCell"].firstMatch
-        XCTAssert(target.waitForExistence(timeout: 20)); sleep(3); keep("\(name)-sheet")
+        XCTAssert(target.waitForExistence(timeout: 90)); sleep(3); keep("\(name)-sheet")
         app.cells.matching(NSPredicate(format: "label == %@", "Shortcuts")).firstMatch.tap()
         let add = shortcuts.buttons["Add Shortcut"].firstMatch
-        XCTAssert(add.waitForExistence(timeout: 90)); keep("\(name)-add"); add.tap(); sleep(3); keep("\(name)-added", shortcuts)
+        XCTAssert(add.waitForExistence(timeout: 240)); keep("\(name)-add"); add.tap(); sleep(10); keep("\(name)-added", shortcuts)
     }
     @MainActor func test1Screen() { share("Action button", "Translate the whole screen", "screen") }
     @MainActor func test6Notifications() {
@@ -68,9 +73,12 @@ final class ProbeTests: XCTestCase {
     }
     @MainActor func test3Action() {
         let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences"); settings.terminate(); settings.launch()
-        settings.descendants(matching: .any)["Action Button"].firstMatch.tap(); sleep(3)
         let pick = settings.buttons["Choose a Shortcut…"].firstMatch
-        for _ in 0..<5 { if pick.exists { break }; settings.swipeLeft(); sleep(2) }
+        // Settings may come back to the page it was left on.
+        let row = settings.buttons["com.apple.settings.actionButton"].firstMatch
+        _ = row.waitForExistence(timeout: 30); sleep(3)
+        if row.exists, row.frame.minX >= 0 { row.tap(); sleep(5) }
+        for turn in 0..<24 { if pick.waitForExistence(timeout: 4) { break }; if turn / 8 % 2 == 0 { settings.swipeLeft() } else { settings.swipeRight() } }
         pick.tap()
         let mine = settings.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Translate the whole")).firstMatch
         let found = mine.waitForExistence(timeout: 90); keep("action-pick", settings)
@@ -86,10 +94,12 @@ final class ProbeTests: XCTestCase {
         let preferences = #"{"hasSeenWelcome": true, "engine": "custom", "customServer": "http://localhost:8099/v1", "customModel": "test", "target": "it"}"#
         app.launchArguments = ["-preferences", "<\(Data(preferences.utf8).map { String(format: "%02x", $0) }.joined())>"]
         app.launch(); sleep(3)
-        XCUIDevice.shared.system.open(URL(string: "http://localhost:8099/pages/diner")!); sleep(10)
+        XCUIDevice.shared.system.open(URL(string: "http://localhost:8099/pages/diner")!); sleep(5)
+        XCTAssert(XCUIApplication(bundleIdentifier: "com.apple.mobilesafari").staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "しおかぜ")).firstMatch.waitForExistence(timeout: 120)); sleep(3)
         XCUIDevice.shared.press(.action)
-        for step in 0..<12 { sleep(2); keep("\(name)-\(step)")
-            for label in ["Always Allow", "Allow", "Allow Always"] { let b = home.buttons[label].firstMatch; if b.exists { b.tap(); print("PROBE run tapped \(label)"); break } } }
+        for step in 0..<30 { sleep(2); keep("\(name)-\(step)")
+            for label in ["Always Allow", "Allow", "Allow Always"] { let b = home.buttons[label].firstMatch; if b.exists { b.tap(); print("PROBE run tapped \(label)"); break } }
+            if app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "gamberi")).firstMatch.exists { break } }
         keep("\(name)-home", home); keep("\(name)-app", app)
         XCTAssert(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "gamberi")).firstMatch.exists)
     }

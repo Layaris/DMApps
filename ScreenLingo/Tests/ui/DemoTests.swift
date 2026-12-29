@@ -99,9 +99,9 @@ final class DemoTests: XCTestCase {
         page("diner", showing: "しおかぜ")
         print("DEMO start \(Date().timeIntervalSince1970)")
         sleep(2)
-        XCUIDevice.shared.press(.action)
         let translated = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "gamberi")).firstMatch
-        let isThere = translated.waitForExistence(timeout: 60)
+        var isThere = false
+        for _ in 0..<3 where !isThere { XCUIDevice.shared.press(.action); print("DEMO pressed \(Date().timeIntervalSince1970)"); isThere = translated.waitForExistence(timeout: 60) }
         print("DEMO translated \(isThere) \(Date().timeIntervalSince1970)")
         XCTAssert(isThere)
         sleep(5)
